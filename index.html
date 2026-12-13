@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integral AMU-JMI Elite | Premium Fee Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, get, child, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBEK0poHu8M-RTG6e2eaMb0g58uvY32VX4",
+            authDomain: "history-test-52a70.firebaseapp.com",
+            databaseURL: "https://history-test-52a70-default-rtdb.firebaseio.com",
+            projectId: "history-test-52a70",
+            storageBucket: "history-test-52a70.firebasestorage.app",
+            messagingSenderId: "909352882970",
+            appId: "1:904458601300:web:9c387ff0d4226ad2b47ec1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Expose Firebase methods globally
+        window._fbDb = db;
+        window._fbRef = ref;
+        window._fbSet = set;
+        window._fbGet = get;
+        window._fbChild = child;
+        window._fbRemove = remove;
+        window._fbOnValue = onValue;
+        window._fbReady = true;
+
+        // Live sync: listen for changes from Firebase and update UI
+        onValue(ref(db, 'feeSystem'), (snapshot) => {
+            if (!snapshot.exists()) return;
+            const data = snapshot.val();
+            if (data.students) window._students = data.students;
+            if (data.feePayments) window._feePayments = data.feePayments;
+            if (typeof window._onFirebaseUpdate === 'function') {
+                window._onFirebaseUpdate();
+            }
+        });
+
+        // Show Firebase status indicator
+        document.addEventListener('DOMContentLoaded', () => {
+            const indicator = document.getElementById('fbStatusDot');
+            if (indicator) { indicator.style.background = '#4caf50'; indicator.title = 'Firebase Live'; }
+        });
+    </script>
+    <style>
+        :root {
+            --gold: #10b981;
+            --gold-light: #d1fae5;
+            --gold-hover: #e6c45e;
+            --bg: #080810;
+            --bg2: #0d0d18;
+            --bg3: #111122;
+            --border: #2a2a40;
+            --text: #e0e0f0;
+            --text-muted: #888899;
+            --green: #4caf50;
+            --red: #ef5350;
+            --blue: #2196f3;
+            --purple: #9c27b0;
+            --teal: #00bcd4;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); padding: 20px; font-family: 'Poppins', 'Segoe UI', sans-serif; background-image: radial-gradient(ellipse at 20% 50%, rgba(16,185,129,0.04) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(33,150,243,0.04) 0%, transparent 50%); }
+        .container { max-width: 1600px; margin: 0 auto; }
+
+        /* ===== HEADER ===== */
+        .gold-header {
+            background: linear-gradient(135deg, #0c0c1a 0%, #141428 100%);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-left: 6px solid var(--gold);
+            border-radius: 24px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(16,185,129,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .gold-header::before {
+            content: '';
+            position: absolute; top: 0; right: 0; width: 300px; height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(16,185,129,0.04) 100%);
+            pointer-events: none;
+        }
+        .institute-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFF8E7 0%, #10b981 50%, #f5c842 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            text-shadow: none;
+            margin-bottom: 14px;
+        }
+        .header-info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 32px;
+            margin-top: 10px;
+        }
+        .header-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid transparent;
+        }
+        .info-name {
+            background: rgba(156, 39, 176, 0.15);
+            border-color: rgba(156, 39, 176, 0.4);
+            color: #ce93d8;
+        }
+        .info-name i { color: #ab47bc; }
+        .info-mobile {
+            background: rgba(33, 150, 243, 0.15);
+            border-color: rgba(33, 150, 243, 0.4);
+            color: #90caf9;
+        }
+        .info-mobile i { color: #42a5f5; }
+        .info-email {
+            background: rgba(76, 175, 80, 0.15);
+            border-color: rgba(76, 175, 80, 0.4);
+            color: #a5d6a7;
+        }
+        .info-email i { color: #66bb6a; }
+        .info-session {
+            background: rgba(212, 175, 55, 0.12);
+            border-color: rgba(212, 175, 55, 0.35);
+            color: #d1fae5;
+        }
+        .info-session i { color: var(--gold); }
+
+        /* ===== DASHBOARD CARDS ===== */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 36px; }
+        .card {
+            background: var(--bg3);
+            border-radius: 22px;
+            padding: 22px;
+            transition: 0.3s;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .card:hover { border-color: var(--gold); transform: translateY(-5px); background: #151525; box-shadow: 0 15px 40px rgba(16,185,129,0.1); }
+        .card:hover::after { opacity: 1; }
+        .card-icon { font-size: 2rem; margin-bottom: 12px; }
+        .card-title { font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+        .card-value { font-size: 1.9rem; font-weight: 800; color: var(--gold-light); margin-top: 8px; }
+
+        /* ===== LAYOUT ===== */
+        .two-columns { display: flex; flex-wrap: wrap; gap: 24px; }
+        .students-section { flex: 1.2; min-width: 280px; }
+        .fee-section { flex: 1.8; min-width: 320px; }
+        .glass-panel { background: var(--bg2); border-radius: 24px; padding: 22px; border: 1px solid var(--border); margin-bottom: 24px; }
+        .section-title { font-size: 1.25rem; font-weight: 700; border-left: 5px solid var(--gold); padding-left: 14px; margin-bottom: 20px; color: var(--gold-light); }
+
+        /* ===== TABLE ===== */
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1e1e30; }
+        th { color: var(--gold); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; background: rgba(16,185,129,0.05); }
+        tr:hover td { background: #151525; }
+
+        /* ===== BUTTONS ===== */
+        button { font-family: 'Poppins', sans-serif; cursor: pointer; transition: 0.2s; font-size: 0.82rem; }
+        .btn-gold { background: linear-gradient(135deg, #10b981, #c9a227); color: #0a0a0a; border: none; font-weight: 700; padding: 10px 20px; border-radius: 40px; }
+        .btn-gold:hover { background: linear-gradient(135deg, #e6c45e, #10b981); transform: scale(1.03); box-shadow: 0 5px 20px rgba(16,185,129,0.3); }
+        .btn-default { background: #1a1a2e; border: 1px solid #2a2a40; padding: 8px 16px; border-radius: 40px; font-weight: 500; color: var(--text); }
+        .btn-default:hover { background: #252540; border-color: var(--gold); }
+        .btn-small { padding: 5px 13px; font-size: 0.72rem; background: #1a1a2e; border: 1px solid #2a2a40; border-radius: 30px; color: var(--text); }
+        .btn-small:hover { background: #252540; border-color: var(--gold); }
+
+        /* Action cell — always one row */
+        .action-cell { display: flex; flex-direction: row; align-items: center; gap: 5px; flex-wrap: nowrap; }
+
+        /* Edit button - teal/blue */
+        .btn-action-edit {
+            background: rgba(33,150,243,0.15);
+            border: 1px solid rgba(33,150,243,0.4);
+            color: #90caf9;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-action-edit:hover { background: rgba(33,150,243,0.3); border-color: #42a5f5; }
+
+        /* Active/Inactive toggle button */
+        .btn-action-active {
+            background: rgba(76,175,80,0.15);
+            border: 1px solid rgba(76,175,80,0.4);
+            color: #a5d6a7;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-action-active:hover { background: rgba(76,175,80,0.3); border-color: #66bb6a; }
+        .btn-action-inactive {
+            background: rgba(239,83,80,0.15);
+            border: 1px solid rgba(239,83,80,0.4);
+            color: #ef9a9a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-action-inactive:hover { background: rgba(239,83,80,0.3); border-color: #ef5350; }
+
+        /* Delete button */
+        .btn-action-delete {
+            background: rgba(183,28,28,0.18);
+            border: 1px solid rgba(183,28,28,0.45);
+            color: #ff6b6b;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-action-delete:hover { background: rgba(183,28,28,0.38); border-color: #e53935; }
+
+        input, select {
+            background: #12121f;
+            border: 1px solid #2a2a40;
+            border-radius: 40px;
+            padding: 10px 16px;
+            color: white;
+            font-size: 0.85rem;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--gold); }
+        select option { background: #12121f; }
+
+        .status-badge { background: #1a3a1a; color: #69bb69; padding: 4px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 700; display: inline-block; border: 1px solid rgba(76,175,80,0.3); }
+        .status-inactive { background: #3a1a1a; color: #ef9a9a; border-color: rgba(239,83,80,0.3); }
+        .month-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+        .month-chip { background: #1a1a2e; padding: 6px 13px; border-radius: 30px; font-size: 0.74rem; cursor: pointer; border: 1px solid #2a2a40; transition: 0.2s; }
+        .month-chip:hover { border-color: var(--gold); }
+        .month-chip.selected { background: var(--gold); color: black; font-weight: 700; border-color: var(--gold); }
+        .month-status-paid { color: #69bb69; font-weight: 600; }
+        .month-status-unpaid { color: #ff8a7a; }
+
+        /* WhatsApp Buttons */
+        .whatsapp-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .btn-wa {
+            background: rgba(37,211,102,0.12);
+            border: 1px solid rgba(37,211,102,0.35);
+            color: #5dde8d;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .btn-wa:hover { background: rgba(37,211,102,0.25); border-color: #25d366; box-shadow: 0 3px 15px rgba(37,211,102,0.15); }
+
+        /* Extra buttons row */
+        .extra-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+        .search-bar { display: flex; gap: 10px; margin-bottom: 18px; }
+
+        /* ===== MODAL ===== */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #0e0e1e; padding: 30px; border-radius: 28px; width: 92%; max-width: 480px; border-top: 4px solid var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+        .modal-content h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 20px; }
+        .modal-content input, .modal-content select { margin-bottom: 14px; }
+        .modal-buttons { display: flex; gap: 12px; margin-top: 18px; }
+
+        /* ===== Info note at bottom ===== */
+        .info-note { font-size: 0.72rem; margin-top: 14px; color: var(--text-muted); background: rgba(16,185,129,0.07); padding: 8px 14px; border-radius: 12px; border-left: 3px solid rgba(16,185,129,0.4); }
+
+        /* Fee Collection Box */
+        .fee-collection-box { background: #0a0a18; border-radius: 20px; padding: 18px; margin-bottom: 22px; border: 1px solid #1e1e35; }
+        .fee-collection-box h4 { color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+        @media (max-width: 780px) {
+            body { padding: 12px; }
+            .card-value { font-size: 1.5rem; }
+            .institute-name { font-size: 1.3rem; }
+        }
+
+        /* ===== Scroll styling ===== */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg2); }
+        ::-webkit-scrollbar-thumb { background: #2a2a40; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+        /* ===== PENDING CARD CLICKABLE ===== */
+        .card-pending { cursor: pointer; }
+        .card-pending:hover { border-color: #ef9a9a !important; box-shadow: 0 15px 40px rgba(239,83,80,0.15) !important; }
+        .card-click-hint { font-size: 0.68rem; color: #ef9a9a; margin-top: 6px; opacity: 0.8; display: flex; align-items: center; gap: 4px; }
+
+        /* ===== PENDING MODAL ===== */
+        .pending-modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; z-index: 2000; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        .pending-modal-box {
+            background: #0b0b1a;
+            border-radius: 28px;
+            width: 95%;
+            max-width: 720px;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(239,83,80,0.3);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 0 1px rgba(239,83,80,0.1);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(30px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+        .pending-modal-header {
+            background: linear-gradient(135deg, #1a0808 0%, #120a0a 100%);
+            padding: 22px 28px;
+            border-bottom: 1px solid rgba(239,83,80,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-shrink: 0;
+        }
+        .pending-modal-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #ef9a9a; margin-bottom: 4px; }
+        .pending-modal-header p { font-size: 0.8rem; color: var(--text-muted); }
+        .pending-modal-close { background: rgba(239,83,80,0.15); border: 1px solid rgba(239,83,80,0.3); color: #ef9a9a; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+        .pending-modal-close:hover { background: rgba(239,83,80,0.3); }
+        .pending-modal-summary {
+            display: flex;
+            gap: 16px;
+            padding: 16px 28px;
+            background: #0e0e1e;
+            border-bottom: 1px solid #1e1e30;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .pending-summary-chip {
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .chip-red { background: rgba(239,83,80,0.15); border: 1px solid rgba(239,83,80,0.35); color: #ef9a9a; }
+        .chip-orange { background: rgba(255,152,0,0.15); border: 1px solid rgba(255,152,0,0.35); color: #ffcc80; }
+        .chip-blue { background: rgba(33,150,243,0.15); border: 1px solid rgba(33,150,243,0.35); color: #90caf9; }
+        .pending-modal-body { overflow-y: auto; flex: 1; padding: 20px 28px; }
+        .pending-student-card {
+            background: #0f0f1e;
+            border: 1px solid #1e1e35;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+        .pending-student-card:hover { border-color: rgba(239,83,80,0.4); background: #13131f; }
+        .pending-student-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .pending-student-name { font-weight: 700; font-size: 0.95rem; color: #e0e0f0; }
+        .pending-student-father { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+        .pending-student-class { font-size: 0.72rem; color: #90caf9; background: rgba(33,150,243,0.1); border: 1px solid rgba(33,150,243,0.25); padding: 3px 10px; border-radius: 20px; }
+        .pending-amount-badge { background: rgba(239,83,80,0.18); border: 1px solid rgba(239,83,80,0.4); color: #ef9a9a; font-weight: 800; font-size: 0.95rem; padding: 5px 14px; border-radius: 20px; }
+        .pending-months-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .pending-month-tag {
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .tag-current { background: rgba(239,83,80,0.2); border: 1px solid rgba(239,83,80,0.4); color: #ef9a9a; }
+        .tag-past { background: rgba(255,152,0,0.15); border: 1px solid rgba(255,152,0,0.35); color: #ffcc80; }
+        .pending-wa-btn {
+            background: rgba(37,211,102,0.1);
+            border: 1px solid rgba(37,211,102,0.3);
+            color: #5dde8d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .pending-wa-btn:hover { background: rgba(37,211,102,0.2); }
+        .pending-empty { text-align: center; padding: 40px; color: var(--text-muted); }
+        .pending-empty i { font-size: 3rem; color: #69bb69; margin-bottom: 12px; display: block; }
+        .pending-search { padding: 10px 16px; background: #12121f; border: 1px solid #2a2a40; border-radius: 30px; color: white; font-family: 'Poppins', sans-serif; font-size: 0.84rem; width: 100%; margin-bottom: 16px; }
+        .pending-search:focus { outline: none; border-color: #ef5350; }
+
+        /* ===== SESSION INFO BOX ===== */
+        .session-info-box {
+            background: linear-gradient(135deg, #0c0c1a 0%, #141428 100%);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-left: 5px solid var(--gold);
+            border-radius: 18px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .session-info-box .session-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .session-info-box .session-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+        .session-date-badge {
+            background: rgba(16,185,129,0.12);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 30px;
+            padding: 6px 18px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #d1fae5;
+        }
+
+        /* ===== PENDING DUES SUMMARY BOX ===== */
+        .pending-dues-box {
+            background: linear-gradient(135deg, #140a0a 0%, #1a0d0d 100%);
+            border: 1px solid rgba(239,83,80,0.35);
+            border-left: 5px solid #ef5350;
+            border-radius: 18px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .pending-dues-box:hover {
+            border-color: rgba(239,83,80,0.55);
+            box-shadow: 0 8px 30px rgba(239,83,80,0.1);
+        }
+        .pending-dues-box .dues-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .pending-dues-box .dues-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ef9a9a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pending-dues-box .dues-count {
+            background: rgba(239,83,80,0.2);
+            border: 1px solid rgba(239,83,80,0.4);
+            color: #ef9a9a;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .pending-dues-box .dues-amount {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ef9a9a;
+            margin-bottom: 14px;
+        }
+        /* Student reminder rows inside the box */
+        .dues-student-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(239,83,80,0.07);
+            border: 1px solid rgba(239,83,80,0.18);
+            border-radius: 12px;
+            padding: 9px 14px;
+            margin-bottom: 8px;
+            transition: 0.2s;
+            flex-wrap: wrap;
+        }
+        .dues-student-row:hover {
+            background: rgba(239,83,80,0.14);
+            border-color: rgba(239,83,80,0.4);
+        }
+        .dues-student-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+        .dues-student-name {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #ffcc80;
+            letter-spacing: 0.2px;
+        }
+        .dues-student-meta {
+            font-size: 0.72rem;
+            color: #ef9a9a;
+            font-weight: 500;
+        }
+        .dues-reminder-btn {
+            background: rgba(37,211,102,0.12);
+            border: 1px solid rgba(37,211,102,0.4);
+            color: #5dde8d;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .dues-reminder-btn:hover {
+            background: rgba(37,211,102,0.25);
+            border-color: #25d366;
+            box-shadow: 0 3px 12px rgba(37,211,102,0.15);
+        }
+        .dues-amount-badge {
+            background: rgba(239,83,80,0.18);
+            border: 1px solid rgba(239,83,80,0.35);
+            color: #ff8a8a;
+            border-radius: 16px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .dues-empty-msg {
+            text-align: center;
+            color: #69bb69;
+            font-size: 0.85rem;
+            padding: 14px 0 4px;
+            font-weight: 600;
+        }
+
+        /* ===== MULTI-MONTH DUES ALERT BOX ===== */
+        .multi-dues-alert-box {
+            background: linear-gradient(135deg, #1a0d00 0%, #1f1000 100%);
+            border: 1px solid rgba(255,152,0,0.45);
+            border-left: 6px solid #ff9800;
+            border-radius: 18px;
+            padding: 18px 24px;
+            margin-bottom: 22px;
+            animation: pulseOrange 3s ease-in-out infinite;
+        }
+        @keyframes pulseOrange {
+            0%,100% { box-shadow: 0 0 0 0 rgba(255,152,0,0); }
+            50% { box-shadow: 0 0 18px 3px rgba(255,152,0,0.13); }
+        }
+        .multi-dues-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+        }
+        .multi-dues-title {
+            font-size: 1rem; font-weight: 800; color: #ffb74d;
+            display: flex; align-items: center; gap: 8px; letter-spacing: 0.3px;
+        }
+        .multi-dues-count-badge {
+            background: rgba(255,152,0,0.2); border: 1px solid rgba(255,152,0,0.5);
+            color: #ffb74d; border-radius: 20px; padding: 3px 13px;
+            font-size: 0.78rem; font-weight: 800;
+        }
+        .multi-dues-student-card {
+            background: rgba(255,152,0,0.07); border: 1px solid rgba(255,152,0,0.25);
+            border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; transition: 0.2s;
+        }
+        .multi-dues-student-card:hover { background: rgba(255,152,0,0.13); border-color: rgba(255,152,0,0.5); }
+        .multi-dues-student-top {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 8px; margin-bottom: 6px;
+        }
+        .multi-dues-name { font-size: 0.98rem; font-weight: 800; color: #ffe082; }
+        .multi-dues-meta { font-size: 0.72rem; color: #ffcc80; margin-top: 2px; }
+        .multi-dues-months-text { font-size: 0.7rem; color: #ff8a65; margin-bottom: 10px; font-style: italic; }
+        .multi-dues-amount-badge {
+            background: rgba(255,152,0,0.22); border: 1px solid rgba(255,152,0,0.5);
+            color: #ffb74d; border-radius: 14px; padding: 3px 12px;
+            font-size: 0.8rem; font-weight: 800;
+        }
+        .multi-dues-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-multi-wa {
+            background: rgba(37,211,102,0.12); border: 1px solid rgba(37,211,102,0.4);
+            color: #5dde8d; padding: 6px 14px; border-radius: 20px;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+            font-family: 'Poppins', sans-serif; display: inline-flex; align-items: center; gap: 6px;
+            transition: 0.2s; white-space: nowrap;
+        }
+        .btn-multi-wa:hover { background: rgba(37,211,102,0.25); border-color: #25d366; box-shadow: 0 3px 12px rgba(37,211,102,0.15); }
+        .btn-multi-call {
+            background: rgba(33,150,243,0.12); border: 1px solid rgba(33,150,243,0.4);
+            color: #90caf9; padding: 6px 14px; border-radius: 20px;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+            font-family: 'Poppins', sans-serif; display: inline-flex; align-items: center; gap: 6px;
+            transition: 0.2s; white-space: nowrap; text-decoration: none;
+        }
+        .btn-multi-call:hover { background: rgba(33,150,243,0.25); border-color: #42a5f5; }
+        .multi-dues-empty { text-align: center; color: #69bb69; font-size: 0.82rem; padding: 10px 0 2px; font-weight: 600; }
+
+        /* ===== ADVANCE PAYMENT BOX ===== */
+        .advance-payment-box {
+            background: linear-gradient(135deg, #041a08 0%, #071f0d 100%);
+            border: 1px solid rgba(76,175,80,0.45);
+            border-left: 6px solid #4caf50;
+            border-radius: 18px;
+            padding: 18px 24px;
+            margin-bottom: 22px;
+            animation: pulseGreen 3s ease-in-out infinite;
+        }
+        @keyframes pulseGreen {
+            0%,100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
+            50% { box-shadow: 0 0 18px 3px rgba(76,175,80,0.13); }
+        }
+        .advance-payment-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+        }
+        .advance-payment-title {
+            font-size: 1rem; font-weight: 800; color: #66bb6a;
+            display: flex; align-items: center; gap: 8px; letter-spacing: 0.3px;
+        }
+        .advance-payment-count-badge {
+            background: rgba(76,175,80,0.2); border: 1px solid rgba(76,175,80,0.5);
+            color: #a5d6a7; border-radius: 20px; padding: 3px 13px;
+            font-size: 0.78rem; font-weight: 800;
+        }
+        .advance-student-card {
+            background: rgba(76,175,80,0.07); border: 1px solid rgba(76,175,80,0.25);
+            border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; transition: 0.2s;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        }
+        .advance-student-card:hover { background: rgba(76,175,80,0.14); border-color: rgba(76,175,80,0.5); }
+        .advance-student-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+        .advance-student-name {
+            font-size: 0.98rem; font-weight: 800; color: #a5d6a7;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .advance-student-meta { font-size: 0.72rem; color: #81c784; margin-top: 1px; }
+        .advance-months-text { font-size: 0.7rem; color: #a5d6a7; font-style: italic; margin-top: 3px; }
+        .advance-amount-badge {
+            background: rgba(76,175,80,0.22); border: 1px solid rgba(76,175,80,0.5);
+            color: #69bb69; border-radius: 14px; padding: 4px 14px;
+            font-size: 0.88rem; font-weight: 800; white-space: nowrap;
+        }
+        .advance-empty { text-align: center; color: #888899; font-size: 0.82rem; padding: 10px 0 2px; font-weight: 600; }
+
+        /* TABLE ROW — 2+ months dues orange highlight */
+        .row-multi-dues { outline: 2px solid rgba(255,152,0,0.35); outline-offset: -1px; }
+        .row-multi-dues td { background: rgba(255,152,0,0.07) !important; }
+        .row-multi-dues:hover td { background: rgba(255,152,0,0.14) !important; }
+
+        /* ===== NEW STUDENT BADGE ===== */
+        .new-admission-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(76,175,80,0.2), rgba(76,175,80,0.08));
+            border: 1px solid rgba(76,175,80,0.45);
+            color: #a5d6a7;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-left: 6px;
+            vertical-align: middle;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="gold-header">
+        <div class="institute-name"><span class="brand-1">Integral AMU-JMI</span><span class="brand-2">ELITE ACADEMY</span></div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <span id="fbStatusDot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef5350;transition:0.3s;" title="Connecting to Firebase..."></span>
+            <span id="fbStatusText" style="font-size:0.75rem;color:var(--text-muted);">Connecting to Firebase...</span>
+            <button onclick="downloadBackup()" style="margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid #10b981;background:transparent;color:#10b981;font-size:0.7rem;cursor:pointer;">⬇ Backup</button>
+            <button onclick="openRestore()" style="padding:4px 10px;border-radius:8px;border:1px solid #888;background:transparent;color:#ccc;font-size:0.7rem;cursor:pointer;">⬆ Restore</button>
+            <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(this)">
+        </div>
+        <div class="header-info-grid">
+            <div class="header-info-item info-name">
+                <i class="fas fa-user-tie"></i>
+                <span>Md Seraj Ahmad</span>
+            </div>
+            <div class="header-info-item info-mobile">
+                <i class="fas fa-phone-alt"></i>
+                <span>9576739852</span>
+            </div>
+            <div class="header-info-item info-email">
+                <i class="fas fa-envelope"></i>
+                <span>seraj52.sab@gmail.com</span>
+            </div>
+            <div class="header-info-item info-session">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Session 2026-27 (Apr – Mar)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD CARDS ===== -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-icon" style="color:#90caf9;"><i class="fas fa-users"></i></div>
+            <div class="card-title">Total Students</div>
+            <div class="card-value" id="totalStudents">0</div>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="color:#a5d6a7;"><i class="fas fa-rupee-sign"></i></div>
+            <div class="card-title">Today Collection</div>
+            <div class="card-value" id="todayCollection">₹0</div>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="color:var(--gold);"><i class="fas fa-chart-line"></i></div>
+            <div class="card-title">Monthly Total Collection</div>
+            <div class="card-value" id="monthlyCollection">₹0</div>
+            <div style="margin-top:10px;">
+                <button onclick="openMonthlyEditModal()" style="background:rgba(16,185,129,0.13);border:1px solid rgba(16,185,129,0.4);color:#d1fae5;padding:5px 14px;border-radius:20px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:0.2s;" onmouseover="this.style.background='rgba(16,185,129,0.25)'" onmouseout="this.style.background='rgba(16,185,129,0.13)'">
+                    <i class="fas fa-edit"></i> Edit / Reset
+                </button>
+            </div>
+        </div>
+        <div class="card card-pending" id="pendingCard" onclick="openPendingModal()">
+            <div class="card-icon" style="color:#ef9a9a;"><i class="fas fa-hourglass-half"></i></div>
+            <div class="card-title">Total Pending (All Due)</div>
+            <div class="card-value" id="pendingMonth">&#8377;0</div>
+            <div class="card-click-hint"><i class="fas fa-mouse-pointer"></i> Click to see student list</div>
+        </div>
+    </div>
+
+    <!-- ===== SESSION INFO BOX ===== -->
+    <div class="session-info-box">
+        <div>
+            <div class="session-label"><i class="fas fa-calendar-alt" style="color:var(--gold);margin-right:6px;"></i>Current Academic Session</div>
+            <div class="session-value">📘 Session 2026-27 &nbsp;|&nbsp; April 2026 – March 2027</div>
+        </div>
+        <div class="session-date-badge">
+            <i class="fas fa-clock" style="margin-right:6px;color:var(--gold);"></i>
+            <span id="sessionCurrentDate">Loading...</span>
+        </div>
+    </div>
+
+    <!-- ===== PENDING DUES SUMMARY BOX ===== -->
+    <div class="pending-dues-box" id="pendingDuesBox">
+        <div class="dues-header">
+            <div class="dues-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Monthly Total Pending Dues
+            </div>
+            <span class="dues-count" id="pendingDuesCount">0 Students Pending</span>
+        </div>
+        <div class="dues-amount" id="pendingDuesAmount">₹0</div>
+        <div id="pendingDuesNames"></div>
+    </div>
+
+    <!-- ===== MULTI-MONTH DUES ALERT BOX ===== -->
+    <div class="multi-dues-alert-box" id="multiDuesAlertBox" style="display:none;">
+        <div class="multi-dues-header">
+            <div class="multi-dues-title">
+                <i class="fas fa-fire"></i> 2+ Months Dues Wale Students
+            </div>
+            <span class="multi-dues-count-badge" id="multiDuesCountBadge">0 Students</span>
+        </div>
+        <div id="multiDuesStudentList"></div>
+    </div>
+
+    <!-- ===== ADVANCE PAYMENT BOX ===== -->
+    <div class="advance-payment-box" id="advancePaymentBox">
+        <div class="advance-payment-header">
+            <div class="advance-payment-title">
+                <i class="fas fa-star"></i> Advance Payment Wale Students
+            </div>
+            <span class="advance-payment-count-badge" id="advancePaymentCountBadge">0 Students</span>
+        </div>
+        <div id="advancePaymentStudentList"></div>
+    </div>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="two-columns">
+
+        <!-- Student Management -->
+        <div class="students-section">
+            <div class="glass-panel">
+                <div class="section-title"><i class="fas fa-user-graduate"></i> Student Management</div>
+                <div class="search-bar">
+                    <input type="text" id="searchStudentInput" placeholder="🔍 Search by name, father, mobile...">
+                    <button id="addStudentBtn" class="btn-gold"><i class="fas fa-plus"></i> Add</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Father</th>
+                                <th>Mobile</th>
+                                <th>Class</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fee Section -->
+        <div class="fee-section">
+            <div class="glass-panel">
+                <div class="section-title"><i class="fas fa-receipt"></i> <span id="selectedStudentName">Select a student</span></div>
+                <div id="studentDetailsBrief" style="margin-bottom:18px; font-size:0.88rem; color:#9db4d9;"></div>
+
+                <!-- Fee Collection Box -->
+                <div class="fee-collection-box">
+                    <h4><i class="fas fa-coins"></i> Fee Collection (Multi-Month)</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap:12px; margin: 10px 0;">
+                        <input type="number" id="feeAmountInput" placeholder="Amount (₹)" value="1000" step="10" style="flex:1">
+                        <span style="font-size:0.72rem; align-self:center; color:var(--text-muted);">Default ₹1000</span>
+                    </div>
+                    <div id="monthsSelector" class="month-grid"></div>
+                    <button id="submitFeeEntryBtn" class="btn-gold" style="margin-top:10px;">
+                        <i class="fas fa-save"></i> Save Payment for Selected Months
+                    </button>
+                    <div class="extra-buttons">
+                        <button id="sendReceiptWhatsAppBtn" class="btn-small"><i class="fab fa-whatsapp" style="color:#25d366;"></i> Send Receipt (Last Payment)</button>
+                        <button id="downloadReceiptPdfBtn" class="btn-small"><i class="fas fa-file-pdf" style="color:#ef5350;"></i> Download Receipt PDF</button>
+                    </div>
+                </div>
+
+                <!-- Year Record Table -->
+                <h4 style="color:var(--gold-light); margin-bottom:12px;"><i class="fas fa-history" style="color:var(--gold);"></i> Year Record (April 2026 – March 2027)</h4>
+                <div style="overflow-x: auto; margin:12px 0;">
+                    <table style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Status</th>
+                                <th>Amount Paid</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feeHistoryBody"><tr><td colspan="4" style="color:var(--text-muted); text-align:center; padding:20px;">Select a student</td></tr></tbody>
+                    </table>
+                </div>
+
+                <!-- WhatsApp Buttons (no fee reminder) -->
+                <div class="whatsapp-buttons">
+                    <button id="confirmPaymentBtn" class="btn-wa"><i class="fab fa-whatsapp"></i> Payment Confirmation</button>
+                    <button id="demandBillBtn" class="btn-wa"><i class="fab fa-whatsapp"></i> Demand Bill (WhatsApp)</button>
+                    <button id="generateDemandPdfBtn" class="btn-gold"><i class="fas fa-file-invoice"></i> Demand Bill PDF</button>
+                    <button id="generateFullReportBtn" class="btn-gold"><i class="fas fa-chart-bar"></i> Full Collection Report</button>
+                    <button id="generateCompleteMonthlyReportBtn" class="btn-gold" style="background:linear-gradient(135deg,#1a6b3c,#145c30);color:#d4f5e0;border:1px solid #2a9e5a;"><i class="fas fa-file-alt"></i> Complete Collection Report (All Students)</button>
+                </div>
+                <p class="info-note">📌 WhatsApp messages follow exact templates with separator lines and emojis. PDF reports are clean and professional.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== WHATSAPP HELPER =====
+    function openWhatsApp(mobile, msg) {
+        // Clean number: remove spaces, dashes, brackets, +
+        let num = String(mobile).replace(/[\s\-\(\)\+]/g, '');
+        // Remove leading 0
+        if (num.startsWith('0')) num = num.slice(1);
+        // Add country code if not present
+        if (!num.startsWith('91')) num = '91' + num;
+        const url = 'https://api.whatsapp.com/send?phone=' + num + '&text=' + encodeURIComponent(msg);
+        window.open(url, '_blank');
+    }
+
+    // ---------- DATA ----------
+    let students = [];
+    let feePayments = [];
+    const SESSION_MONTHS = [];
+    (function() {
+        const months = ["April","May","June","July","August","September","October","November","December","January","February","March"];
+        for (let i = 0; i < months.length; i++) {
+            let year = (i < 9) ? 2026 : 2027;
+            SESSION_MONTHS.push(`${months[i]} ${year}`);
+        }
+    })();
+
+    function getMonthsUpToCurrent(joiningDate) {
+        const now = new Date();
+        let currentYear = now.getFullYear();
+        let currentMonthIndex = now.getMonth();
+        // Parse joining date if provided
+        let joinYear = null, joinMonthIndex = null;
+        if (joiningDate) {
+            const jd = new Date(joiningDate + 'T00:00:00');
+            joinYear = jd.getFullYear();
+            joinMonthIndex = jd.getMonth();
+        }
+        const result = [];
+        for (let i = 0; i < SESSION_MONTHS.length; i++) {
+            const monthYear = SESSION_MONTHS[i];
+            const [month, year] = monthYear.split(' ');
+            let monthNum = new Date(Date.parse(month + " 1, 2000")).getMonth();
+            let yearNum = parseInt(year);
+            // Must be <= current month
+            const notFuture = (yearNum < currentYear || (yearNum === currentYear && monthNum <= currentMonthIndex));
+            if (!notFuture) continue;
+            // Must be >= joining month (if joiningDate given)
+            if (joinYear !== null) {
+                const afterJoin = (yearNum > joinYear || (yearNum === joinYear && monthNum >= joinMonthIndex));
+                if (!afterJoin) continue;
+            }
+            result.push(monthYear);
+        }
+        return result;
+    }
+
+    // Returns ALL session months up to current (no joining filter) — for dashboard total only
+    function getAllMonthsUpToCurrent() {
+        return getMonthsUpToCurrent(null);
+    }
+
+    function getCurrentMonthKey() {
+        const now = new Date();
+        const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        let month = monthNames[now.getMonth()];
+        let year = now.getFullYear();
+        if (year === 2026 && now.getMonth() >= 3) return `${month} ${year}`;
+        if (year === 2027 && now.getMonth() <= 2) return `${month} ${year}`;
+        return "April 2026";
+    }
+
+    let dataLoaded = false, pendingSave = false, saveTimer = null, lastSynced = { s: 0, p: 0 };
+    const toArr = v => Array.isArray(v) ? v.filter(x => x) : Object.values(v || {}).filter(x => x);
+    const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+    function setFbStatus(ok, msg) {
+        const dot = document.getElementById('fbStatusDot'), txt = document.getElementById('fbStatusText');
+        if (dot) dot.style.background = ok ? '#4caf50' : '#ef5350';
+        if (txt) { txt.textContent = msg; txt.style.color = ok ? '#a5d6a7' : '#ef9a9a'; }
+    }
+    function showOverlay(msg, retry) {
+        let o = document.getElementById('loadOverlay');
+        if (!o) { o = document.createElement('div'); o.id = 'loadOverlay'; document.body.appendChild(o); }
+        o.innerHTML = `<div class="ov-box"><div class="ov-spin" style="${retry ? 'display:none' : ''}"></div><div>${msg}</div>${retry ? '<button class="btn-gold" onclick="location.reload()" style="margin-top:14px">🔄 Retry</button><br><button class="btn-gold" onclick="viewLocalOnly()" style="margin-top:10px;background:#1e293b!important">👁 Sirf dekhein (offline copy)</button>' : ''}</div>`;
+        o.style.display = 'flex';
+    }
+    function hideOverlay() { const o = document.getElementById('loadOverlay'); if (o) o.style.display = 'none'; }
+    function cleanData(sv, pv) {
+        students = toArr(sv);
+        feePayments = toArr(pv).map(p => { p.monthsList = toArr(p.monthsList); return p; });
+        if (students.length > 0) { const ids = new Set(students.map(x => x.id)); feePayments = feePayments.filter(p => ids.has(p.studentId)); }
+    }
+    function safeRender() { try { renderStudentsTable(); updateDashboard(); } catch (e) { console.error("Render error:", e); } }
+
+    function loadAttempt(n) {
+        showOverlay('⏳ Data load ho raha hai… internet slow ho to wait karein' + (n > 1 ? ` (koshish ${n}/4)` : ''));
+        withTimeout(window._fbGet(window._fbChild(window._fbRef(window._fbDb), 'feeSystem')), 15000).then(snapshot => {
+            if (snapshot.exists()) {
+                const d = snapshot.val();
+                cleanData(d.students, d.feePayments);
+            } else {
+                // NULL GUARD: Firebase empty but this device remembers data => do NOT trust it
+                let localCount = 0;
+                try { localCount = JSON.parse(localStorage.getItem("feeSystem_students") || "[]").length; } catch (e) {}
+                if (localCount > 0) throw new Error('null-guard');
+            }
+            const _prevC = parseInt(localStorage.getItem('feeSystem_count') || '0', 10);
+            if (students.length > 2 && students.length >= _prevC * 0.8) {
+                try { localStorage.setItem('feeSystem_count', students.length); } catch (e) {}
+                const day = new Date().toISOString().slice(0, 10);
+                window._fbSet(window._fbRef(window._fbDb, 'feeSystem_backup/' + day), { students, feePayments }).catch(() => {});
+            }
+            lastSynced = { s: students.length, p: feePayments.length };
+            dataLoaded = true; hideOverlay();
+            setFbStatus(true, '🟢 Live · Data loaded safely');
+            try { localStorage.setItem("feeSystem_students", JSON.stringify(students)); localStorage.setItem("feeSystem_payments", JSON.stringify(feePayments)); } catch (e) {}
+            safeRender();
+        }).catch(err => {
+            console.error("Load attempt failed:", err);
+            const why = (err && (err.code || err.message)) || 'unknown';
+            window._lastLoadErr = why;
+            if (n < 4) { showOverlay('⏳ Dobara koshish ' + (n + 1) + '/4…<br><small>Pichhla error: ' + why + '</small>'); setTimeout(() => loadAttempt(n + 1), 1500 * n); return; }
+            dataLoaded = false;
+            setFbStatus(false, '⚠️ Load failed — saving disabled');
+            showOverlay('⚠️ Firebase se data nahi aaya.<br><small>Error: <b>' + why + '</b></small><br><small>Aapka data safe hai. Jab tak load na ho, kuch save nahi hoga.</small>', true);
+        });
+    }
+    function viewLocalOnly() {
+        try {
+            students = JSON.parse(localStorage.getItem("feeSystem_students") || "[]");
+            feePayments = JSON.parse(localStorage.getItem("feeSystem_payments") || "[]");
+        } catch (e) { students = []; feePayments = []; }
+        dataLoaded = false; hideOverlay();
+        setFbStatus(false, '👁 Sirf dekhne ka mode (offline copy) — save band');
+        safeRender();
+    }
+    function loadData() {
+        if (window._fbReady) { loadAttempt(1); return; }
+        let attempts = 0;
+        const waitFb = setInterval(() => {
+            attempts++;
+            if (window._fbReady) { clearInterval(waitFb); loadAttempt(1); }
+            else if (attempts > 75) { clearInterval(waitFb); dataLoaded = false; showOverlay('⚠️ Firebase connect nahi hua. Internet check karke retry karein.', true); }
+        }, 200);
+    }
+
+    function pushToFirebase() {
+        if (!window._fbReady) return;
+        pendingSave = true; setFbStatus(false, '⏳ Saving…');
+        withTimeout(window._fbSet(window._fbRef(window._fbDb, 'feeSystem'), { students: students, feePayments: feePayments }), 20000).then(() => {
+            pendingSave = false; lastSynced = { s: students.length, p: feePayments.length };
+            setFbStatus(true, '✅ Saved · Live sync');
+        }).catch(() => {
+            setFbStatus(false, '⚠️ Save pending — internet check karein (auto retry)');
+            clearTimeout(saveTimer); saveTimer = setTimeout(pushToFirebase, 8000);
+        });
+    }
+    function saveAll() {
+        if (!dataLoaded) { alert("Data load nahi hua, isliye save band hai (data safe rakhne ke liye). Page refresh karo."); return; }
+        if (!Array.isArray(students) || !Array.isArray(feePayments)) { alert("Data format galat hai, save roka gaya."); return; }
+        if ((lastSynced.s > 0 && students.length === 0) || (lastSynced.s > 4 && students.length < lastSynced.s * 0.5) || (lastSynced.p > 10 && feePayments.length < lastSynced.p * 0.5)) {
+            alert("⚠️ Safety: data achanak bahut kam dikh raha hai, isliye save roka gaya. Page refresh karo."); dataLoaded = false; return;
+        }
+        try { localStorage.setItem("feeSystem_students", JSON.stringify(students)); localStorage.setItem("feeSystem_payments", JSON.stringify(feePayments)); } catch (e) {}
+        pushToFirebase();
+    }
+    window.addEventListener('beforeunload', e => { if (pendingSave) { e.preventDefault(); e.returnValue = ''; } });
+
+    function downloadBackup() {
+        const blob = new Blob([JSON.stringify({ students, feePayments }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "fee-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+    }
+    function restoreBackup(input) {
+        const f = input.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+            try {
+                const d = JSON.parse(r.result);
+                if (!d.students || !d.feePayments) throw new Error("bad file");
+                if (!confirm(toArr(d.students).length + " students aur " + toArr(d.feePayments).length + " payments restore karne hain? Maujooda data replace hoga.")) return;
+                students = toArr(d.students); feePayments = toArr(d.feePayments);
+                dataLoaded = true; saveAll(); safeRender();
+                alert("Restore ho gaya.");
+            } catch (e) { alert("Ye valid backup file nahi hai."); }
+            input.value = "";
+        };
+        r.readAsText(f);
+    }
+
+    // Firebase live update handler
+    window._onFirebaseUpdate = function() {
+        if (!dataLoaded || pendingSave) return;               // never overwrite unsaved local work
+        const ns = toArr(window._students);
+        if (ns.length === 0) return;                          // never accept null / empty
+        if (lastSynced.s > 4 && ns.length < lastSynced.s * 0.5) return;   // ignore suspicious partial data
+        cleanData(window._students, window._feePayments);
+        lastSynced = { s: students.length, p: feePayments.length };
+        renderStudentsTable(); updateDashboard();
+        if (selectedStudentId) selectStudent(selectedStudentId);
+    };
+    function seedDemoData_DISABLED() {
+        students.push({ id: 1001, name: "Aarav Sharma", fatherName: "Rajesh Sharma", mobile: "9876543210", class: "9", joiningDate: "2026-04-01", status: "Active", monthlyFee: 1000 });
+        students.push({ id: 1002, name: "Ishita Khan", fatherName: "Rizwan Khan", mobile: "9876501234", class: "9", joiningDate: "2026-04-05", status: "Active", monthlyFee: 1000 });
+        saveAll();
+    }
+
+    function getPaidMonthMap(studentId) {
+        const map = new Map();
+        feePayments.filter(p => p.studentId === studentId).forEach(pay => {
+            pay.monthsList.forEach(month => {
+                map.set(month, { amount: pay.amount, paymentId: pay.id, paymentDate: pay.paymentDate });
+            });
+        });
+        return map;
+    }
+
+    // Dashboard
+    function calcTodayCollection() {
+        const todayStr = new Date().toISOString().slice(0,10);
+        let sum = 0;
+        feePayments.forEach(p => { if(p.paymentDate.slice(0,10) === todayStr) sum += (p.amount * p.monthsList.length); });
+        return sum;
+    }
+    function calcMonthlyTotal() {
+        const now = new Date();
+        const yearMonth = `${now.getFullYear()}-${now.getMonth()+1}`;
+        let sum = 0;
+        feePayments.forEach(p => {
+            const d = new Date(p.paymentDate);
+            const ym = `${d.getFullYear()}-${d.getMonth()+1}`;
+            if(ym === yearMonth) sum += (p.amount * p.monthsList.length);
+        });
+        return sum;
+    }
+    // Returns all due months up to current for all active students
+    function calcAllPendingData() {
+        const currentMonth = getCurrentMonthKey();
+        let grandTotal = 0;
+        const list = [];
+        students.forEach(std => {
+            if(std.status !== "Active") return;
+            const paidMap = getPaidMonthMap(std.id);
+            // Use student joining date so months before joining are excluded
+            const monthsForStudent = getMonthsUpToCurrent(std.joiningDate);
+            const pendingMonths = monthsForStudent.filter(m => {
+                if (paidMap.has(m)) return false;
+                // Check manual override: if override is 0, treat as paid/cleared
+                const override = std.pendingOverrides && std.pendingOverrides[m];
+                if (override !== undefined && override === 0) return false;
+                return true;
+            });
+            if(pendingMonths.length === 0) return;
+            // Calculate total using override amounts where set
+            let totalDue = 0;
+            pendingMonths.forEach(m => {
+                const override = std.pendingOverrides && std.pendingOverrides[m];
+                if (override !== undefined && override > 0) totalDue += override;
+                else totalDue += (std.monthlyFee || 1000);
+            });
+            grandTotal += totalDue;
+            list.push({ student: std, pendingMonths, totalDue, currentMonth });
+        });
+        return { grandTotal, list, totalStudents: list.length };
+    }
+
+    // ===== MONTHLY COLLECTION EDIT MODAL =====
+    window.openMonthlyEditModal = function() {
+        const now = new Date();
+        const yearMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        const monthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+
+        // Get this month's payments
+        const thisMonthPayments = feePayments.filter(p => {
+            const d = new Date(p.paymentDate);
+            const ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+            return ym === yearMonth;
+        });
+
+        const currentTotal = calcMonthlyTotal();
+
+        let rowsHtml = '';
+        if (thisMonthPayments.length === 0) {
+            rowsHtml = `<div style="text-align:center;color:#888899;padding:14px 0;font-size:0.83rem;">Is mahine koi payment record nahi hai.</div>`;
+        } else {
+            rowsHtml = thisMonthPayments.map(p => {
+                const std = students.find(s => s.id === p.studentId);
+                const name = std ? std.name : 'Unknown';
+                const amt = p.amount * p.monthsList.length;
+                const dt = p.paymentDate ? p.paymentDate.slice(0,10) : '';
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:9px 14px;margin-bottom:8px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-weight:700;font-size:0.88rem;color:#ffcc80;">${name}</div>
+                        <div style="font-size:0.72rem;color:#888899;">${p.monthsList.join(', ')} &nbsp;|&nbsp; ${dt}</div>
+                    </div>
+                    <span style="font-weight:800;color:#d1fae5;font-size:0.9rem;">₹${amt}</span>
+                    <button onclick="deleteMonthlyPayment(${p.id})" style="background:rgba(239,83,80,0.15);border:1px solid rgba(239,83,80,0.4);color:#ef9a9a;border-radius:16px;padding:4px 12px;font-size:0.7rem;cursor:pointer;font-family:'Poppins',sans-serif;white-space:nowrap;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        showModal(`
+            <h3><i class="fas fa-edit" style="color:var(--gold);margin-right:8px;"></i>Monthly Collection — ${monthName}</h3>
+            <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:12px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.82rem;color:#888899;text-transform:uppercase;letter-spacing:0.5px;">Is Mahine Ka Total</span>
+                <span style="font-size:1.4rem;font-weight:800;color:var(--gold-light);">₹${currentTotal}</span>
+            </div>
+            <p style="font-size:0.78rem;color:#888899;margin-bottom:12px;">Is mahine ki individual payments neeche hain. Galat entry delete kar sakte hain.</p>
+            <div id="monthlyPaymentRows">${rowsHtml}</div>
+            <div style="margin-top:14px;padding:10px 14px;background:rgba(239,83,80,0.08);border:1px solid rgba(239,83,80,0.25);border-radius:12px;font-size:0.75rem;color:#ef9a9a;">
+                <i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>
+                Delete karne se woh payment record permanently hata diya jayega aur monthly total update ho jayega.
+            </div>
+        `, () => { closeModal(); });
+    };
+
+    window.deleteMonthlyPayment = function(paymentId) {
+        if (!confirm('⚠️ Yeh payment record delete karna chahte hain? Yeh action undo nahi ho sakta.')) return;
+        feePayments = feePayments.filter(p => p.id !== paymentId);
+        saveAll();
+        updateDashboard();
+        if (selectedStudentId) renderFeeHistory(selectedStudentId);
+        closeModal();
+        setTimeout(() => openMonthlyEditModal(), 100);
+    };
+
+    function updateDashboard() {
+        document.getElementById("totalStudents").innerText = students.length;
+        document.getElementById("todayCollection").innerHTML = `\u20B9${calcTodayCollection()}`;
+        document.getElementById("monthlyCollection").innerHTML = `\u20B9${calcMonthlyTotal()}`;
+        const { grandTotal } = calcAllPendingData();
+        document.getElementById("pendingMonth").innerHTML = `\u20B9${grandTotal}`;
+        updatePendingDuesBox();
+        updateMultiDuesBox();
+        updateAdvancePaymentBox();
+        updateSessionDate();
+    }
+
+    function updateSessionDate() {
+        const el = document.getElementById("sessionCurrentDate");
+        if(!el) return;
+        const now = new Date();
+        const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        el.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function updatePendingDuesBox() {
+        const { grandTotal, list } = calcAllPendingData();
+        const countEl = document.getElementById("pendingDuesCount");
+        const amountEl = document.getElementById("pendingDuesAmount");
+        const namesEl = document.getElementById("pendingDuesNames");
+        if(!countEl || !amountEl || !namesEl) return;
+
+        countEl.textContent = `${list.length} Student${list.length !== 1 ? 's' : ''} Pending`;
+        amountEl.textContent = `₹${grandTotal}`;
+
+        if(list.length === 0) {
+            namesEl.innerHTML = `<div class="dues-empty-msg"><i class="fas fa-check-circle" style="color:#69bb69;margin-right:6px;"></i>Sab students ka fee jama hai! 🎉</div>`;
+            return;
+        }
+
+        namesEl.innerHTML = list.map(d => {
+            const monthsText = d.pendingMonths.join(", ");
+            const mobileClean = String(d.student.mobile).replace(/[\s\-\(\)\+]/g,'').replace(/^0/,'');
+            const mobileCall = mobileClean.startsWith('91') ? mobileClean : '91' + mobileClean;
+            const waMsg = encodeURIComponent(`⚠️ प्रिय अभिभावक,\n-----------------------------\n\nयह सूचित किया जाता है कि आपके बच्चे ${d.student.name} की ${monthsText} महीने का fee बकाया है।\nकुल बकाया: ₹${d.totalDue}\nकृपया समय पर भुगतान करें\n\n━━━━━━━━━━━━━━━━━━━\n\nधन्यवाद\n\n❗INTEGRAL AMU-JMI ELITE ACADEMY ❗\n-------------------------------------\nBY Md Seraj Ahmad\nMob - 9576739852\nEmail - seraj52.sab@gmail.com\nPhonePe ID: sarjil52.sab-1@okaxis\n-----------------------------`);
+            return `<div class="dues-student-row">
+                <div class="dues-student-info">
+                    <div class="dues-student-name"><i class="fas fa-user-circle" style="margin-right:6px;color:#ef9a9a;font-size:0.85rem;"></i>${d.student.name}</div>
+                    <div class="dues-student-meta"><i class="fas fa-calendar-times" style="margin-right:4px;"></i>${monthsText} &nbsp;|&nbsp; ${d.pendingMonths.length} month${d.pendingMonths.length>1?'s':''} &nbsp;|&nbsp; <i class="fas fa-phone-alt" style="font-size:0.65rem;"></i> ${d.student.mobile}</div>
+                </div>
+                <span class="dues-amount-badge" id="duesAmtBadge_${d.student.id}">₹${d.totalDue}</span>
+                <button class="dues-reminder-btn" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.4);color:#d1fae5;" onclick="editPendingDues(${d.student.id}, event)">
+                    <i class="fas fa-pen"></i> Edit
+                </button>
+                <a class="dues-reminder-btn" href="tel:${mobileCall}" style="background:rgba(33,150,243,0.12);border:1px solid rgba(33,150,243,0.4);color:#90caf9;text-decoration:none;" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Call
+                </a>
+                <button class="dues-reminder-btn" onclick="window.open('https://api.whatsapp.com/send?phone=${mobileCall}&text=${waMsg}','_blank');event.stopPropagation()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+                <button class="dues-reminder-btn" onclick="sendInlineReminder(${d.student.id}, event)">
+                    <i class="fab fa-whatsapp"></i> Reminder
+                </button>
+            </div>`;
+        }).join('');
+    }
+
+    // ===== MULTI-MONTH DUES BOX =====
+    function updateMultiDuesBox() {
+        const { list } = calcAllPendingData();
+        const multiList = list.filter(d => d.pendingMonths.length >= 2);
+        const box = document.getElementById("multiDuesAlertBox");
+        const countBadge = document.getElementById("multiDuesCountBadge");
+        const listEl = document.getElementById("multiDuesStudentList");
+        if(!box || !countBadge || !listEl) return;
+
+        if(multiList.length === 0) {
+            box.style.display = "none";
+            return;
+        }
+        box.style.display = "block";
+        countBadge.textContent = `${multiList.length} Student${multiList.length > 1 ? 's' : ''}`;
+
+        listEl.innerHTML = multiList.map(d => {
+            const mobileClean = String(d.student.mobile).replace(/[\s\-\(\)\+]/g,'').replace(/^0/,'');
+            const mobileCall = mobileClean.startsWith('91') ? mobileClean : '91' + mobileClean;
+            // WhatsApp reminder message
+            const pendingStr = d.pendingMonths.join(', ');
+            const waMsg = encodeURIComponent(`⚠️ प्रिय अभिभावक,\n-----------------------------\n\nयह सूचित किया जाता है कि आपके बच्चे ${d.student.name} की ${pendingStr} महीने का fee बकाया है।\nकुल बकाया: ₹${d.totalDue}\nकृपया समय पर भुगतान करें\n\n━━━━━━━━━━━━━━━━━━━\n\nधन्यवाद\n\n❗INTEGRAL AMU-JMI ELITE ACADEMY ❗\n-------------------------------------\nBY Md Seraj Ahmad\nMob - 9576739852\nEmail - seraj52.sab@gmail.com\nPhonePe ID: sarjil52.sab-1@okaxis\n-----------------------------`);
+            return `<div class="multi-dues-student-card">
+                <div class="multi-dues-student-top">
+                    <div>
+                        <div class="multi-dues-name"><i class="fas fa-user-circle" style="margin-right:6px;color:#ff9800;font-size:0.9rem;"></i>${d.student.name}</div>
+                        <div class="multi-dues-meta"><i class="fas fa-male" style="font-size:0.7rem;margin-right:3px;"></i>${d.student.fatherName} &nbsp;|&nbsp; Class ${d.student.class} &nbsp;|&nbsp; <i class="fas fa-phone-alt" style="font-size:0.7rem;"></i> ${d.student.mobile}</div>
+                    </div>
+                    <span class="multi-dues-amount-badge">₹${d.totalDue}</span>
+                </div>
+                <div class="multi-dues-months-text">
+                    <i class="fas fa-calendar-times" style="margin-right:4px;"></i>
+                    ${d.pendingMonths.length} Months Pending: ${pendingStr}
+                </div>
+                <div class="multi-dues-actions">
+                    <a class="btn-multi-call" href="tel:${mobileCall}">
+                        <i class="fas fa-phone-alt"></i> Call Now
+                    </a>
+                    <button class="btn-multi-wa" onclick="window.open('https://api.whatsapp.com/send?phone=${mobileCall}&text=${waMsg}','_blank')">
+                        <i class="fab fa-whatsapp"></i> WhatsApp Reminder
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // ===== ADVANCE PAYMENT BOX =====
+    function updateAdvancePaymentBox() {
+        const box = document.getElementById("advancePaymentBox");
+        const countBadge = document.getElementById("advancePaymentCountBadge");
+        const listEl = document.getElementById("advancePaymentStudentList");
+        if(!box || !countBadge || !listEl) return;
+
+        const allSessionMonths = SESSION_MONTHS;
+        const allUpToNow = new Set(getAllMonthsUpToCurrent());
+        // Future months = session months NOT in allUpToNow
+        const futureMonths = allSessionMonths.filter(m => !allUpToNow.has(m));
+
+        // Find students who have paid any future month
+        const advanceList = [];
+        students.forEach(std => {
+            if(std.status !== 'Active') return;
+            const paidMap = getPaidMonthMap(std.id);
+            const advancePaidMonths = futureMonths.filter(m => paidMap.has(m));
+            if(advancePaidMonths.length === 0) return;
+            const totalAdvance = advancePaidMonths.reduce((sum, m) => {
+                const pd = paidMap.get(m);
+                return sum + (pd ? pd.amount : 0);
+            }, 0);
+            advanceList.push({ student: std, advancePaidMonths, totalAdvance });
+        });
+
+        box.style.display = "block";
+        if(advanceList.length === 0) {
+            countBadge.textContent = `0 Students`;
+            listEl.innerHTML = `<div class="advance-empty"><i class="fas fa-info-circle" style="color:#4caf50;margin-right:6px;"></i>Abhi kisi ne advance payment nahi ki hai.</div>`;
+            return;
+        }
+        countBadge.textContent = `${advanceList.length} Student${advanceList.length > 1 ? 's' : ''}`;
+
+        listEl.innerHTML = advanceList.map(d => {
+            const monthsStr = d.advancePaidMonths.join(', ');
+            const mobileCleanAdv = String(d.student.mobile).replace(/[\s\-\(\)\+]/g,'').replace(/^0/,'');
+            const mobileCallAdv = mobileCleanAdv.startsWith('91') ? mobileCleanAdv : '91' + mobileCleanAdv;
+            const waMsgAdv = encodeURIComponent(`🌟 प्रिय अभिभावक,\n-----------------------------\n\nआपके बच्चे ${d.student.name} ने ${monthsStr} महीने की advance fee जमा कर दी है।\nAdvance Amount: ₹${d.totalAdvance}\nबहुत-बहुत धन्यवाद! 🙏\n\n━━━━━━━━━━━━━━━━━━━\n\nINTEGRAL AMU-JMI ELITE ACADEMY\nMd Seraj Ahmad | Mob: 9576739852`);
+            return `<div class="advance-student-card">
+                <div class="advance-student-info">
+                    <div class="advance-student-name">
+                        <i class="fas fa-check-circle" style="color:#4caf50;font-size:0.9rem;"></i>
+                        ${d.student.name}
+                    </div>
+                    <div class="advance-student-meta"><i class="fas fa-male" style="font-size:0.7rem;margin-right:3px;"></i>${d.student.fatherName} &nbsp;|&nbsp; Class ${d.student.class} &nbsp;|&nbsp; <i class="fas fa-phone-alt" style="font-size:0.7rem;"></i> ${d.student.mobile}</div>
+                    <div class="advance-months-text"><i class="fas fa-calendar-check" style="margin-right:4px;color:#4caf50;"></i>${d.advancePaidMonths.length} Month${d.advancePaidMonths.length > 1 ? 's' : ''} Advance: ${monthsStr}</div>
+                    <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;">
+                        <a href="tel:${mobileCallAdv}" style="background:rgba(33,150,243,0.12);border:1px solid rgba(33,150,243,0.4);color:#90caf9;border-radius:20px;padding:5px 13px;font-size:0.74rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px;" onclick="event.stopPropagation()">
+                            <i class="fas fa-phone-alt"></i> Call
+                        </a>
+                        <button onclick="window.open('https://api.whatsapp.com/send?phone=${mobileCallAdv}&text=${waMsgAdv}','_blank');event.stopPropagation()" style="background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.4);color:#5dde8d;border-radius:20px;padding:5px 13px;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;display:inline-flex;align-items:center;gap:5px;">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                    </div>
+                </div>
+                <span class="advance-amount-badge">₹${d.totalAdvance} Advance</span>
+            </div>`;
+        }).join('');
+    }
+
+    // ===== EDIT PENDING DUES (manual override) =====
+    window.editPendingDues = function(studentId, event) {
+        if(event) event.stopPropagation();
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        const paidMap = getPaidMonthMap(student.id);
+        const monthsForStudent = getMonthsUpToCurrent(student.joiningDate);
+        const pendingMonths = monthsForStudent.filter(m => {
+            if(paidMap.has(m)) return false;
+            const override = student.pendingOverrides && student.pendingOverrides[m];
+            if(override !== undefined && override === 0) return false;
+            return true;
+        });
+        if(pendingMonths.length === 0) return alert("Koi pending dues nahi hain is student ke liye.");
+
+        // Build modal HTML
+        let rowsHtml = pendingMonths.map(m => {
+            const override = student.pendingOverrides && student.pendingOverrides[m];
+            const currentAmt = (override !== undefined && override > 0) ? override : (student.monthlyFee || 1000);
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;background:rgba(239,83,80,0.07);padding:10px 14px;border-radius:12px;border:1px solid rgba(239,83,80,0.2);">
+                <span style="flex:1;font-size:0.85rem;font-weight:700;color:#ffcc80;">${m}</span>
+                <input type="number" id="overrideInput_${m.replace(/ /g,'_')}" value="${currentAmt}" style="width:100px;border-radius:20px;padding:6px 12px;font-size:0.82rem;border:1px solid rgba(16,185,129,0.4);background:#12121f;color:white;" min="0">
+                <button onclick="clearMonthPending('${m}', ${studentId})" style="background:rgba(76,175,80,0.15);border:1px solid rgba(76,175,80,0.4);color:#a5d6a7;border-radius:20px;padding:5px 12px;font-size:0.72rem;cursor:pointer;font-family:'Poppins',sans-serif;">✓ Clear</button>
+            </div>`;
+        }).join('');
+
+        showModal(`
+            <h3><i class="fas fa-edit" style="color:var(--gold);margin-right:8px;"></i>Edit Pending Dues — ${student.name}</h3>
+            <p style="font-size:0.78rem;color:#888899;margin-bottom:14px;">Amount edit karein ya month clear karein. Clear karne se woh month pending se hata diya jayega.</p>
+            ${rowsHtml}
+        `, () => {
+            if(!student.pendingOverrides) student.pendingOverrides = {};
+            pendingMonths.forEach(m => {
+                const key = m.replace(/ /g,'_');
+                const inp = document.getElementById(`overrideInput_${key}`);
+                if(inp) {
+                    const val = parseFloat(inp.value);
+                    if(!isNaN(val) && val >= 0) {
+                        student.pendingOverrides[m] = val;
+                    }
+                }
+            });
+            saveAll(); updateDashboard(); renderStudentsTable();
+            if(selectedStudentId === studentId) renderFeeHistory(studentId);
+            closeModal();
+        });
+    };
+
+    window.clearMonthPending = function(month, studentId) {
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        if(!student.pendingOverrides) student.pendingOverrides = {};
+        student.pendingOverrides[month] = 0;
+        saveAll(); updateDashboard(); closeModal();
+    };
+
+        window.sendInlineReminder = function(studentId, event) {
+        if(event) event.stopPropagation();
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        const paidMap = getPaidMonthMap(student.id);
+        const pendingMonths = getMonthsUpToCurrent(student.joiningDate).filter(m => !paidMap.has(m));
+        if(pendingMonths.length === 0) return alert("No pending dues for this student.");
+        const pendingMonthStr = pendingMonths.join(", ");
+        const lastPayment = getLastPayment(student.id);
+        let lastPaidMonth = "None";
+        let lastPaidDate = "\u2014";
+        if(lastPayment && lastPayment.monthsList.length > 0) {
+            lastPaidMonth = lastPayment.monthsList[0];
+            lastPaidDate = formatDate(lastPayment.paymentDate);
+        }
+        const msg = `\u26A0\uFE0F \u092A\u094D\u0930\u093F\u092F \u0905\u092D\u093F\u092D\u093E\u0935\u0915,\n-----------------------------\n\n\u092F\u0939 \u0938\u0942\u091A\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0915\u093F \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 ${student.name} \u0915\u0940 ${pendingMonthStr} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E fee \u092C\u0915\u093E\u092F\u093E \u0939\u0948\u0964  \n\u0906\u092A\u0915\u093E \u0905\u0902\u0924\u093F\u092E \u092D\u0941\u0917\u0924\u093E\u0928 ${lastPaidMonth} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E \u2014 ${lastPaidDate} \u0915\u094B \u0939\u0941\u0906 , \u0915\u0943\u092A\u092F\u093E \u0938\u092E\u092F \u092A\u0930 \u092D\u0941\u0917\u0924\u093E\u0928 \u0915\u0930\u0947\u0902 \n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\n\u0927\u0928\u094D\u092F\u0935\u093E\u0926 \n\n\u2757INTEGRAL AMU-JMI ELITE ACADEMY  \u2757\n-------------------------------------\nBY Md Seraj Ahmad  \n\n(TGT Mathematics teacher Islamia +2 High School Simri Bakhtiyarpur Saharsa)  \n\nMob - 9576739852  \nEmail - seraj52.sab@gmail.com \n\nPhonePe ID :  sarjil52.sab-1@okaxis\n-----------------------------`;
+        openWhatsApp(student.mobile, msg);
+    };
+
+    // ===== PENDING MODAL =====
+    function openPendingModal() {
+        const { grandTotal, list, totalStudents } = calcAllPendingData();
+        const monthsUpToNow = getMonthsUpToCurrent();
+        const currentMonth = getCurrentMonthKey();
+
+        const overlay = document.createElement("div");
+        overlay.className = "pending-modal-overlay";
+        overlay.id = "pendingModalOverlay";
+
+        function buildContent(filterText) {
+            const filtered = filterText
+                ? list.filter(d => d.student.name.toLowerCase().includes(filterText) || d.student.fatherName.toLowerCase().includes(filterText) || d.student.mobile.includes(filterText))
+                : list;
+
+            // Count students with only current month pending vs back months too
+            const withBackMonths = filtered.filter(d => d.pendingMonths.some(m => m !== currentMonth)).length;
+
+            let cardsHtml = '';
+            if(filtered.length === 0) {
+                cardsHtml = `<div class="pending-empty"><i class="fas fa-check-circle"></i><div>No pending students found.</div></div>`;
+            } else {
+                filtered.forEach((d, idx) => {
+                    const pastMonths = d.pendingMonths.filter(m => m !== currentMonth);
+                    const hasCurrent = d.pendingMonths.includes(currentMonth);
+                    const monthTags = d.pendingMonths.map(m => {
+                        const isCurrent = m === currentMonth;
+                        return `<span class="pending-month-tag ${isCurrent ? 'tag-current' : 'tag-past'}">${m}${isCurrent ? ' \u2605' : ''}</span>`;
+                    }).join('');
+                    cardsHtml += `
+                    <div class="pending-student-card">
+                        <div class="pending-student-top">
+                            <div>
+                                <div class="pending-student-name"><i class="fas fa-user-circle" style="color:#ef9a9a;margin-right:6px;"></i>${d.student.name}</div>
+                                <div class="pending-student-father"><i class="fas fa-male" style="font-size:0.7rem;margin-right:4px;"></i>${d.student.fatherName} &nbsp;|&nbsp; <i class="fas fa-phone-alt" style="font-size:0.7rem;"></i> ${d.student.mobile}</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span class="pending-student-class">Class ${d.student.class}</span>
+                                <span class="pending-amount-badge">\u20B9${d.totalDue}</span>
+                            </div>
+                        </div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:6px;">
+                            <i class="fas fa-calendar-times" style="color:#ef9a9a;margin-right:4px;"></i>
+                            ${d.pendingMonths.length} month${d.pendingMonths.length > 1 ? 's' : ''} pending &nbsp;&bull;&nbsp; \u20B9${d.student.monthlyFee || 1000}/month
+                        </div>
+                        <div class="pending-months-list">${monthTags}</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="pending-wa-btn" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.4);color:#d1fae5;" onclick="editPendingDues(${d.student.id}, event)">
+                                <i class="fas fa-pen"></i> Edit Dues
+                            </button>
+                            ${(()=>{ const mc=String(d.student.mobile).replace(/[\s\-\(\)\+]/g,'').replace(/^0/,''); const mcc=mc.startsWith('91')?mc:'91'+mc; return `<a class="pending-wa-btn" href="tel:${mcc}" style="background:rgba(33,150,243,0.12);border-color:rgba(33,150,243,0.4);color:#90caf9;text-decoration:none;" onclick="event.stopPropagation()"><i class="fas fa-phone-alt"></i> Call</a>`; })()}
+                            <button class="pending-wa-btn" onclick="sendReminderFromModal(${d.student.id})">
+                                <i class="fab fa-whatsapp"></i> Send Reminder
+                            </button>
+                        </div>
+                    </div>`;
+                });
+            }
+
+            const filteredTotal = filtered.reduce((s, d) => s + d.totalDue, 0);
+            return { cardsHtml, filteredTotal, count: filtered.length, withBackMonths };
+        }
+
+        function render(filterText) {
+            const { cardsHtml, filteredTotal, count, withBackMonths } = buildContent(filterText);
+            overlay.innerHTML = `
+            <div class="pending-modal-box">
+                <div class="pending-modal-header">
+                    <div>
+                        <h2><i class="fas fa-exclamation-circle" style="margin-right:8px;"></i>Pending Fee Report</h2>
+                        <p>All due months up to ${currentMonth} &nbsp;&bull;&nbsp; Active students only</p>
+                    </div>
+                    <button class="pending-modal-close" id="closePendingModal"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="pending-modal-summary">
+                    <div class="pending-summary-chip chip-red"><i class="fas fa-users" style="margin-right:6px;"></i>${count} Students Pending</div>
+                    <div class="pending-summary-chip chip-orange"><i class="fas fa-calendar-times" style="margin-right:6px;"></i>${withBackMonths} with Back Months</div>
+                    <div class="pending-summary-chip chip-blue"><i class="fas fa-rupee-sign" style="margin-right:6px;"></i>Total Due: \u20B9${filteredTotal}</div>
+                </div>
+                <div class="pending-modal-body">
+                    <input type="text" class="pending-search" id="pendingSearchInput" placeholder="\uD83D\uDD0D Search student by name, father, mobile..." value="${filterText || ''}">
+                    ${cardsHtml}
+                </div>
+            </div>`;
+
+            document.getElementById("closePendingModal").onclick = () => overlay.remove();
+            overlay.addEventListener("click", e => { if(e.target === overlay) overlay.remove(); });
+            const searchInput = document.getElementById("pendingSearchInput");
+            if(searchInput) {
+                searchInput.addEventListener("input", () => render(searchInput.value.toLowerCase().trim()));
+                setTimeout(() => searchInput.focus(), 100);
+            }
+        }
+
+        render('');
+        document.body.appendChild(overlay);
+    }
+
+    window.sendReminderFromModal = (studentId) => {
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        const paidMap = getPaidMonthMap(student.id);
+        const pendingMonths = getMonthsUpToCurrent(student.joiningDate).filter(m => !paidMap.has(m));
+        const pendingMonthStr = pendingMonths.join(", ");
+        const lastPayment = getLastPayment(student.id);
+        let lastPaidMonth = "None";
+        let lastPaidDate = "\u2014";
+        if(lastPayment && lastPayment.monthsList.length > 0) {
+            lastPaidMonth = lastPayment.monthsList[0];
+            lastPaidDate = formatDate(lastPayment.paymentDate);
+        }
+        const msg = `\u26A0\uFE0F \u092A\u094D\u0930\u093F\u092F \u0905\u092D\u093F\u092D\u093E\u0935\u0915,\n-----------------------------\n\n\u092F\u0939 \u0938\u0942\u091A\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0915\u093F \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 ${student.name} \u0915\u0940 ${pendingMonthStr} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E fee \u092C\u0915\u093E\u092F\u093E \u0939\u0948\u0964  \n\u0906\u092A\u0915\u093E \u0905\u0902\u0924\u093F\u092E \u092D\u0941\u0917\u0924\u093E\u0928 ${lastPaidMonth} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E \u2014 ${lastPaidDate} \u0915\u094B \u0939\u0941\u0906 , \u0915\u0943\u092A\u092F\u093E \u0938\u092E\u092F \u092A\u0930 \u092D\u0941\u0917\u0924\u093E\u0928 \u0915\u0930\u0947\u0902 \n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\n\u0927\u0928\u094D\u092F\u0935\u093E\u0926 \n\n\u2757INTEGRAL AMU-JMI ELITE ACADEMY  \u2757\n-------------------------------------\nBY Md Seraj Ahmad  \n\n(TGT Mathematics teacher Islamia +2 High School Simri Bakhtiyarpur Saharsa)  \n\nMob - 9576739852  \nEmail - seraj52.sab@gmail.com \n\nPhonePe ID :  sarjil52.sab-1@okaxis\n-----------------------------`;
+        openWhatsApp(student.mobile, msg);
+    };
+
+    // Student Table
+    let selectedStudentId = null;
+    function renderStudentsTable() {
+        const searchTerm = document.getElementById("searchStudentInput").value.toLowerCase();
+        const filtered = students.filter(s =>
+            s.name.toLowerCase().includes(searchTerm) ||
+            s.fatherName.toLowerCase().includes(searchTerm) ||
+            s.mobile.includes(searchTerm)
+        );
+        const tbody = document.getElementById("studentsTableBody");
+        tbody.innerHTML = "";
+        filtered.forEach(std => {
+            const row = tbody.insertRow();
+            row.style.cursor = "pointer";
+            if(std.id === selectedStudentId) row.style.background = "rgba(16,185,129,0.07)";
+            row.addEventListener("click", (e) => { if(e.target.tagName === "I" || e.target.tagName === "BUTTON") return; selectStudent(std.id); });
+
+            // Check pending months count for row highlight
+            if(std.status === 'Active') {
+                const pmCheck = getPaidMonthMap(std.id);
+                const pmMonths = getMonthsUpToCurrent(std.joiningDate).filter(m => {
+                    if(pmCheck.has(m)) return false;
+                    const ov = std.pendingOverrides && std.pendingOverrides[m];
+                    if(ov !== undefined && ov === 0) return false;
+                    return true;
+                });
+                if(pmMonths.length >= 2) row.classList.add('row-multi-dues');
+            }
+            // Calculate pending months for this student to show in name cell
+            (function() {
+                const nameCell = row.insertCell(0);
+                let nameHtml = std.name + (std.isNewAdmission ? '<span class="new-admission-badge">New</span>' : '');
+                if (std.status === 'Active') {
+                    const paidMap = getPaidMonthMap(std.id);
+                    const monthsForStudent = getMonthsUpToCurrent(std.joiningDate);
+                    const pendingMonths = monthsForStudent.filter(m => {
+                        if (paidMap.has(m)) return false;
+                        const ov = std.pendingOverrides && std.pendingOverrides[m];
+                        if (ov !== undefined && ov === 0) return false;
+                        return true;
+                    });
+                    if (pendingMonths.length > 0) {
+                        const totalDue = pendingMonths.reduce((sum, m) => {
+                            const ov = std.pendingOverrides && std.pendingOverrides[m];
+                            return sum + ((ov !== undefined && ov > 0) ? ov : (std.monthlyFee || 1000));
+                        }, 0);
+                        nameHtml += `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
+                            <span style="background:rgba(239,83,80,0.18);border:1px solid rgba(239,83,80,0.45);color:#ff8a8a;border-radius:12px;padding:2px 8px;font-size:0.65rem;font-weight:800;white-space:nowrap;">
+                                <i class="fas fa-exclamation-circle" style="margin-right:3px;"></i>${pendingMonths.length} Month${pendingMonths.length > 1 ? 's' : ''} Due
+                            </span>
+                            <span style="background:rgba(239,83,80,0.12);border:1px solid rgba(239,83,80,0.3);color:#ef9a9a;border-radius:12px;padding:2px 8px;font-size:0.63rem;font-weight:700;white-space:nowrap;">₹${totalDue}</span>
+                            <span style="color:#888899;font-size:0.62rem;white-space:nowrap;">${pendingMonths.join(', ')}</span>
+                        </div>`;
+                    }
+                }
+                nameCell.innerHTML = nameHtml;
+            })();
+            row.insertCell(1).innerHTML = std.fatherName;
+            row.insertCell(2).innerHTML = std.mobile;
+            row.insertCell(3).innerHTML = std.class;
+            row.insertCell(4).innerHTML = `<span class="status-badge ${std.status === 'Inactive' ? 'status-inactive' : ''}">${std.status}</span>`;
+
+            const actions = row.insertCell(5);
+            actions.style.padding = "8px 6px";
+            const isActive = std.status === 'Active';
+            // Edit button (blue)
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn-action-edit';
+            editBtn.innerHTML = `<i class="fas fa-edit"></i> Edit`;
+            editBtn.title = 'Edit Student';
+            editBtn.addEventListener('click', (e) => { e.stopPropagation(); openEditStudent(std.id); });
+
+            // Active/Inactive toggle button (green or red)
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = isActive ? 'btn-action-inactive' : 'btn-action-active';
+            toggleBtn.innerHTML = isActive
+                ? `<i class="fas fa-user-slash"></i> Deactivate`
+                : `<i class="fas fa-user-check"></i> Activate`;
+            toggleBtn.title = isActive ? 'Deactivate Student' : 'Activate Student';
+            toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleStudentStatus(std.id); });
+
+            const actionCell = document.createElement('div');
+            actionCell.className = 'action-cell';
+            actionCell.appendChild(editBtn);
+            actionCell.appendChild(toggleBtn);
+
+            // Call button (blue)
+            const mobileCleanTbl = String(std.mobile).replace(/[\s\-\(\)\+]/g,'').replace(/^0/,'');
+            const mobileCallTbl = mobileCleanTbl.startsWith('91') ? mobileCleanTbl : '91' + mobileCleanTbl;
+            const callBtn = document.createElement('a');
+            callBtn.href = 'tel:' + mobileCallTbl;
+            callBtn.className = 'btn-action-edit';
+            callBtn.style.cssText = 'background:rgba(33,150,243,0.15);border:1px solid rgba(33,150,243,0.4);color:#90caf9;text-decoration:none;';
+            callBtn.innerHTML = '<i class="fas fa-phone-alt"></i> Call';
+            callBtn.title = 'Direct Call';
+            callBtn.addEventListener('click', (e) => { e.stopPropagation(); });
+            actionCell.appendChild(callBtn);
+
+            // WhatsApp quick message button (green)
+            const waBtn = document.createElement('button');
+            waBtn.className = 'btn-action-edit';
+            waBtn.style.cssText = 'background:rgba(37,211,102,0.15);border:1px solid rgba(37,211,102,0.4);color:#5dde8d;';
+            waBtn.innerHTML = '<i class="fab fa-whatsapp"></i> WA';
+            waBtn.title = 'WhatsApp Message';
+            waBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const waTblMsg = encodeURIComponent('\u{1F64F} \u0928\u092E\u0938\u094D\u0915\u093E\u0930 ' + std.fatherName + ' \u091C\u0940,\n\u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 ' + std.name + ' \u0915\u0947 \u092C\u093E\u0930\u0947 \u092E\u0947\u0902 \u090F\u0915 \u091C\u0930\u0942\u0930\u0940 \u0938\u0942\u091A\u0928\u093E \u0939\u0948\u0964\n\nINTEGRAL AMU-JMI ELITE ACADEMY\nMd Seraj Ahmad | Mob: 9576739852');
+                window.open('https://api.whatsapp.com/send?phone=' + mobileCallTbl + '&text=' + waTblMsg, '_blank');
+            });
+            actionCell.appendChild(waBtn);
+
+            // Delete button (dark red)
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-action-delete';
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+            deleteBtn.title = 'Delete Student';
+            deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteStudent(std.id); });
+            actionCell.appendChild(deleteBtn);
+
+            actions.appendChild(actionCell);
+        });
+    }
+
+    function selectStudent(id) {
+        selectedStudentId = id;
+        const student = students.find(s => s.id === id);
+        if(student) {
+            document.getElementById("selectedStudentName").innerHTML = `${student.name} (Class ${student.class})`;
+            document.getElementById("studentDetailsBrief").innerHTML =
+                `<i class="fas fa-user" style="color:var(--gold);"></i> ${student.name} &nbsp;|&nbsp; ${student.fatherName} &nbsp;|&nbsp; <i class="fas fa-phone-alt" style="color:#90caf9;"></i> ${student.mobile} &nbsp;|&nbsp; Monthly Fee: <b style="color:var(--gold);">₹${student.monthlyFee}</b>`;
+            renderFeeHistory(id);
+            renderStudentsTable();
+        } else {
+            document.getElementById("selectedStudentName").innerHTML = "Select a student";
+            document.getElementById("studentDetailsBrief").innerHTML = "";
+            document.getElementById("feeHistoryBody").innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#888899;">No student selected</td></tr>';
+        }
+    }
+
+    function renderFeeHistory(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        const paidMap = getPaidMonthMap(studentId);
+        const validMonths = new Set(getMonthsUpToCurrent(student.joiningDate));
+        const allUpToNow = new Set(getAllMonthsUpToCurrent());
+        const tbody = document.getElementById("feeHistoryBody");
+        tbody.innerHTML = "";
+        SESSION_MONTHS.forEach(month => {
+            const paidData = paidMap.get(month);
+            const isPaid = !!paidData;
+            const isFuture = !allUpToNow.has(month);
+            const isBeforeJoining = !validMonths.has(month) && !isPaid;
+            // Check override
+            const override = student.pendingOverrides && student.pendingOverrides[month];
+            const isCleared = (override !== undefined && override === 0);
+
+            let statusHtml, amountHtml, actionHtml;
+            const row = tbody.insertRow();
+
+            if(isPaid) {
+                statusHtml = `<span class="month-status-paid"><i class="fas fa-check-circle"></i> Paid</span>`;
+                amountHtml = `₹${paidData.amount}`;
+                actionHtml = `<div style="display:flex;gap:5px;align-items:center;">
+                    <button class="btn-action-edit btn-small" style="font-size:0.7rem;" onclick="editSingleMonthPayment(${studentId}, '${month}')"><i class="fas fa-pen"></i> Edit</button>
+                    <button class="btn-small" style="font-size:0.7rem;background:rgba(239,83,80,0.15);border:1px solid rgba(239,83,80,0.4);color:#ef9a9a;border-radius:20px;padding:4px 10px;" onclick="deleteSingleMonthPayment(${studentId}, '${month}')"><i class="fas fa-trash"></i> Delete</button>
+                </div>`;
+            } else if(isFuture) {
+                statusHtml = `<span style="color:#555577;font-size:0.78rem;">— Future —</span>`;
+                amountHtml = `<span style="color:#555577;">—</span>`;
+                actionHtml = `<span style="color:#555577;font-size:0.72rem;">—</span>`;
+                row.style.opacity = "0.45";
+            } else if(isBeforeJoining) {
+                statusHtml = `<span style="color:#666688;font-size:0.78rem;"><i class="fas fa-minus-circle"></i> N/A</span>`;
+                amountHtml = `<span style="color:#666688;">—</span>`;
+                actionHtml = `<span style="color:#666688;font-size:0.72rem;">Before Joining</span>`;
+                row.style.opacity = "0.5";
+            } else if(isCleared) {
+                statusHtml = `<span style="color:#5dde8d;font-size:0.78rem;"><i class="fas fa-check-circle"></i> Cleared</span>`;
+                amountHtml = `<span style="color:#5dde8d;">₹0</span>`;
+                actionHtml = `<button class="btn-small" onclick="quickPayMonth(${studentId}, '${month}')" style="background:rgba(16,185,129,0.2);border-color:var(--gold);color:var(--gold);font-weight:700;">Pay</button>`;
+            } else {
+                const dueAmt = (override !== undefined && override > 0) ? override : (student.monthlyFee || 1000);
+                statusHtml = `<span class="month-status-unpaid"><i class="fas fa-times-circle"></i> Unpaid</span>`;
+                amountHtml = `<span style="color:#ef9a9a;">₹${dueAmt}</span>`;
+                actionHtml = `<button class="btn-small" onclick="quickPayMonth(${studentId}, '${month}')" style="background:rgba(16,185,129,0.2);border-color:var(--gold);color:var(--gold);font-weight:700;">Pay Now</button>`;
+            }
+
+            row.insertCell(0).innerHTML = month;
+            row.insertCell(1).innerHTML = statusHtml;
+            row.insertCell(2).innerHTML = amountHtml;
+            row.insertCell(3).innerHTML = actionHtml;
+        });
+    }
+
+    window.quickPayMonth = (studentId, month) => {
+        const student = students.find(s => s.id === studentId);
+        const defaultAmt = student?.monthlyFee || 1000;
+        const amt = prompt(`Enter amount for ${month}:`, defaultAmt);
+        if(amt && !isNaN(parseFloat(amt))) addFeeEntry(studentId, [month], parseFloat(amt));
+    };
+    window.editSingleMonthPayment = (studentId, month) => {
+        const payments = feePayments.filter(p => p.studentId === studentId && p.monthsList.includes(month));
+        if(payments.length === 0) return alert("No record.");
+        const payment = payments[0];
+        const newAmt = prompt(`Edit amount for ${month} (₹${payment.amount}):`, payment.amount);
+        if(newAmt && !isNaN(parseFloat(newAmt))) {
+            payment.amount = parseFloat(newAmt);
+            saveAll(); renderFeeHistory(studentId); updateDashboard();
+        }
+    };
+    window.deleteSingleMonthPayment = (studentId, month) => {
+        if(!confirm(`⚠️ "${month}" ka payment record delete karna chahte hain?
+
+Yeh action undo nahi ho sakta.`)) return;
+        const payments = feePayments.filter(p => p.studentId === studentId && p.monthsList.includes(month));
+        if(payments.length === 0) return;
+        const payment = payments[0];
+        // If payment has multiple months, only remove this month from the list
+        if(payment.monthsList.length > 1) {
+            payment.monthsList = payment.monthsList.filter(m => m !== month);
+        } else {
+            // Single month payment — delete the whole record
+            feePayments = feePayments.filter(p => p.id !== payment.id);
+        }
+        saveAll(); renderFeeHistory(studentId); updateDashboard(); renderStudentsTable();
+    };
+
+    function addFeeEntry(studentId, monthsList, amount) {
+        if(!monthsList.length) return alert("Select at least one month.");
+        if(amount < 10) return alert("Invalid amount.");
+        const monthsSet = new Set(monthsList);
+        feePayments = feePayments.filter(p => {
+            if(p.studentId !== studentId) return true;
+            const overlap = p.monthsList.some(m => monthsSet.has(m));
+            return !overlap;
+        });
+        const newPayment = { id: Date.now(), studentId, monthsList, amount, paymentDate: new Date().toISOString() };
+        feePayments.push(newPayment);
+        saveAll();
+        renderFeeHistory(studentId);
+        updateDashboard();
+        renderStudentsTable();
+        window.lastPaymentForStudent = newPayment;
+        const student = students.find(s => s.id === studentId);
+        const go = confirm(`✅ Payment recorded for ${monthsList.join(", ")}\n\n📱 Abhi Guardian ko WhatsApp Fee Confirmation bhejein?\n\nNumber: ${student?.mobile || ''}`);
+        if(go && student) {
+            const msg = sendPaymentConfirmation(student, newPayment);
+            openWhatsApp(student.mobile, msg);
+        }
+    }
+
+    function getLastPayment(studentId) {
+        const payments = feePayments.filter(p => p.studentId === studentId).sort((a,b)=>new Date(b.paymentDate)-new Date(a.paymentDate));
+        return payments[0] || null;
+    }
+
+    function formatDate(isoString) {
+        if(!isoString) return "—";
+        const d = new Date(isoString);
+        return d.toLocaleDateString('en-GB');
+    }
+
+    // ---------- WHATSAPP MESSAGES (EXACT TEMPLATES - NO CHANGES) ----------
+    function sendPaymentConfirmation(student, payment) {
+        const monthDisplay = payment.monthsList.join(", ");
+        const msg = `\uD83C\uDF1F \u092A\u094D\u0930\u093F\u092F \u0905\u092D\u093F\u092D\u093E\u0935\u0915,\n-------------------\n\u092F\u0939 \u0938\u0942\u091A\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0915\u093F \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 ${student.name} \u0915\u0940 \u092B\u0940\u0938 (${monthDisplay}) \u092E\u0939\u0940\u0928\u0947 \u0915\u0940 \u0938\u092B\u0932\u0924\u093E\u092A\u0942\u0930\u094D\u0935\u0915 \u091C\u092E\u093E \u0939\u094B \u0917\u0908 \u0939\u0948\u0964 \n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\u092E\u0939\u0940\u0928\u093E: ${monthDisplay}  \n\u0930\u093E\u0936\u093F: \u20B9${payment.amount}  \nFee collection date: ${formatDate(payment.paymentDate)}  \n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\n\u0927\u0928\u094D\u092F\u0935\u093E\u0926\n\nIntegral AMU - JMI Elite Academy \n------------------------------\nMd Seraj Ahmad  \n------------------------------\n(TGT Mathematics Teacher, Islamia +2 High School Simri Bakhtiyarpur, Saharsa)  \n------------------------------\n\nMob - 9576739852  \nEmail - seraj52.sab@gmail.com`;
+        return msg;
+    }
+
+    function sendDemandBillMessage(student) {
+        const paidMap = getPaidMonthMap(student.id);
+        const pendingMonths = getMonthsUpToCurrent(student.joiningDate).filter(m => !paidMap.has(m));
+        if(pendingMonths.length === 0) return null;
+        const pendingMonthStr = pendingMonths.join(", ");
+        const lastPayment = getLastPayment(student.id);
+        let lastPaidMonth = "None";
+        let lastPaidDate = "\u2014";
+        if(lastPayment && lastPayment.monthsList.length > 0) {
+            lastPaidMonth = lastPayment.monthsList[0];
+            lastPaidDate = formatDate(lastPayment.paymentDate);
+        }
+        const msg = `\u26A0\uFE0F \u092A\u094D\u0930\u093F\u092F \u0905\u092D\u093F\u092D\u093E\u0935\u0915,\n-----------------------------\n\n\u092F\u0939 \u0938\u0942\u091A\u093F\u0924 \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u0915\u093F \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 ${student.name} \u0915\u0940 ${pendingMonthStr} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E fee \u092C\u0915\u093E\u092F\u093E \u0939\u0948\u0964  \n\u0906\u092A\u0915\u093E \u0905\u0902\u0924\u093F\u092E \u092D\u0941\u0917\u0924\u093E\u0928 ${lastPaidMonth} \u092E\u0939\u0940\u0928\u0947 \u0915\u093E \u2014 ${lastPaidDate} \u0915\u094B \u0939\u0941\u0906 , \u0915\u0943\u092A\u092F\u093E \u0938\u092E\u092F \u092A\u0930 \u092D\u0941\u0917\u0924\u093E\u0928 \u0915\u0930\u0947\u0902 \n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\n\u0927\u0928\u094D\u092F\u0935\u093E\u0926 \n\n\u2757INTEGRAL AMU-JMI ELITE ACADEMY  \u2757\n-------------------------------------\nBY Md Seraj Ahmad  \n\n(TGT Mathematics teacher Islamia +2 High School Simri Bakhtiyarpur Saharsa)  \n\nMob - 9576739852  \nEmail - seraj52.sab@gmail.com \n\nPhonePe ID :  sarjil52.sab-1@okaxis\n-----------------------------`;
+        return msg;
+    }
+
+    function sendAdmissionGreeting(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if(!student) return;
+        // Format admission date
+        const admDate = student.joiningDate ? formatDate(student.joiningDate + 'T00:00:00') : formatDate(new Date().toISOString());
+        const msg = `\uD83C\uDF89 \u092A\u094D\u0930\u093F\u092F \u0905\u092D\u093F\u092D\u093E\u0935\u0915,\n\n\u0939\u092E\u0947\u0902 \u092F\u0939 \u092C\u0924\u093E\u0924\u0947 \u0939\u0941\u090F \u0916\u0941\u0936\u0940 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948 \u0915\u093F \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 *${student.name}* \u0915\u093E admission  \nIntegral AMU - JMI Elite Academy \u092E\u0947\u0902 \u0938\u092B\u0932\u0924\u093E\u092A\u0942\u0930\u094D\u0935\u0915 \u0939\u094B \u0917\u092F\u093E \u0939\u0948\u0964  \n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\uD83C\uDF93 Class: *${student.class}*  \n\uD83D\uDCC6 Admission Date: *${admDate}*  \n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  \n\n\u0939\u092E \u0906\u092A\u0915\u0947 \u092C\u091A\u094D\u091A\u0947 \u0915\u094B \u092C\u0947\u0939\u0924\u0930 \u0936\u093F\u0915\u094D\u0937\u093E \u090F\u0935\u0902 \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0926\u0947\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092A\u094D\u0930\u0924\u093F\u092C\u0926\u094D\u0927 \u0939\u0948\u0902\u0964  \n\n\n---------------------------------------\n\u0927\u0928\u094D\u092F\u0935\u093E\u0926  \n\n\uD83C\uDFEB Integral AMU - JMI Elite Academy  \n\uD83D\uDC68\u200D\uD83C\uDFEB Md Seraj Ahmad  \n(TGT Mathematics Teacher, Islamia +2 High School Simri Bakhtiyarpur, Saharsa)  \n\n\uD83D\uDCDE Mob - 9576739852  \n\uD83D\uDCE7 Email - seraj52.sab@gmail.com\n-------------------------------------------`;
+        openWhatsApp(student.mobile, msg);
+    }
+
+    // Keep old name as alias
+    function sendWelcomeGreeting(studentId) { sendAdmissionGreeting(studentId); }
+
+    // ---------- PDF GENERATION ----------
+    function getPastDueMonths(studentId) {
+        const student = students.find(s => s.id === studentId);
+        const paidMap = getPaidMonthMap(studentId);
+        const monthsUpToNow = getMonthsUpToCurrent(student ? student.joiningDate : null);
+        return monthsUpToNow.filter(month => {
+            if (paidMap.has(month)) return false;
+            const override = student && student.pendingOverrides && student.pendingOverrides[month];
+            if (override !== undefined && override === 0) return false;
+            return true;
+        });
+    }
+
+    // ================= BLACK & WHITE PDF STYLE =================
+    const PDF_FONT = "times";
+    function pdfToday() { return new Date().toLocaleDateString('en-GB'); }
+
+    // Boxed header (same info as before: institute, class, name, mobile, email, designation)
+    function drawBwHeader(doc, title, leftNote, rightNote, pageW, top) {
+        const m = (pageW === 210) ? 14 : 10;
+        const w = pageW - 2 * m;
+        const h = 38;
+        doc.setDrawColor(0); doc.setLineWidth(1.2);
+        doc.rect(m, top, w, h);
+        doc.setTextColor(0);
+        doc.setFont(PDF_FONT, "bold"); doc.setFontSize(pageW === 210 ? 15 : 18);
+        doc.text("INTEGRAL AMU-JMI ELITE ACADEMY", pageW / 2, top + 12, { align: "center" });
+        doc.setDrawColor(120); doc.setLineWidth(0.3);
+        doc.line(m + 5, top + 18, m + w - 5, top + 18);
+        doc.setFont(PDF_FONT, "normal"); doc.setFontSize(10); doc.setTextColor(0);
+        doc.text("Md Seraj Ahmad  |  Mob: 9576739852  |  seraj52.sab@gmail.com", pageW / 2, top + 25.5, { align: "center" });
+        doc.setFont(PDF_FONT, "italic"); doc.setFontSize(8.5); doc.setTextColor(70);
+        doc.text("TGT Mathematics Teacher  |  Islamia +2 High School, Simri Bakhtiyarpur, Saharsa", pageW / 2, top + 32, { align: "center" });
+        // notes + title line
+        const ty = top + h + 9;
+        doc.setFont(PDF_FONT, "italic"); doc.setFontSize(9); doc.setTextColor(90);
+        if (leftNote) doc.text(leftNote, m, ty, { align: "left" });
+        if (rightNote) doc.text(rightNote, m + w, ty, { align: "right" });
+        doc.setFont(PDF_FONT, "bold"); doc.setFontSize(13); doc.setTextColor(0);
+        doc.text(title, pageW / 2, ty, { align: "center" });
+        doc.setDrawColor(0); doc.setLineWidth(0.5);
+        doc.line(m, ty + 2.5, m + w, ty + 2.5);
+        return ty + 8;
+    }
+
+    function drawBwFooter(doc, pageW, pageH) {
+        const m = (pageW === 210) ? 14 : 10;
+        const w = pageW - 2 * m;
+        const y = pageH - 24;
+        doc.setDrawColor(0); doc.setLineWidth(0.3);
+        doc.setLineDashPattern([1.5, 1.5], 0);
+        doc.rect(m, y, w, 9);
+        doc.setLineDashPattern([], 0);
+        doc.setFont(PDF_FONT, "normal"); doc.setFontSize(9.5); doc.setTextColor(0);
+        doc.text("Avoid Printing  |  Save Paper  |  Save Trees  |  Go Green", pageW / 2, y + 5.8, { align: "center" });
+        doc.setFont(PDF_FONT, "normal"); doc.setFontSize(7.5); doc.setTextColor(100);
+        doc.text("This is a computer-generated document. No signature required.", pageW / 2, y + 14.5, { align: "center" });
+    }
+
+    // Student info grid (same info as before: name, class, father, mobile, monthly fee)
+    function drawBwStudentGrid(doc, student, startY) {
+        const lbl = { fillColor: [230, 230, 230], fontStyle: 'bold', textColor: 0 };
+        doc.autoTable({
+            startY: startY, margin: { left: 14, right: 14 }, tableWidth: 182, theme: 'grid',
+            body: [
+                [{ content: 'Student Name', styles: lbl }, { content: student.name, styles: { fontStyle: 'bold' } }, { content: 'Class', styles: lbl }, `Class ${student.class}`],
+                [{ content: "Father's Name", styles: lbl }, `${student.fatherName}`, { content: 'Mobile', styles: lbl }, `${student.mobile}`],
+                [{ content: 'Monthly Fee', styles: lbl }, { content: `Rs.${student.monthlyFee || 1000}`, colSpan: 3, styles: { fontStyle: 'bold' } }]
+            ],
+            styles: { font: PDF_FONT, fontSize: 10.5, textColor: 0, fillColor: 255, lineColor: [170, 170, 170], lineWidth: 0.4, cellPadding: 2.8 },
+            columnStyles: { 0: { cellWidth: 34 }, 1: { cellWidth: 57 }, 2: { cellWidth: 34 }, 3: { cellWidth: 57 } }
+        });
+        const y = doc.lastAutoTable.finalY;
+        doc.setDrawColor(0); doc.setLineWidth(0.9); doc.rect(14, startY, 182, y - startY);
+        return y;
+    }
+
+    // Boxed label/value table used for summaries, receipt and demand details
+    function drawBwDetailTable(doc, startY, heading, rows, rightAlign) {
+        doc.autoTable({
+            startY: startY, margin: { left: 14, right: 14 }, tableWidth: 182, theme: 'grid',
+            head: [[{ content: heading, colSpan: 2, styles: { halign: 'left' } }]],
+            body: rows.map(r => [
+                { content: r[0], styles: { fillColor: [230, 230, 230], fontStyle: 'bold' } },
+                { content: r[1], styles: { fontStyle: r[2] ? 'bold' : 'normal', fontSize: r[2] ? 12.5 : 10.5, halign: rightAlign ? 'right' : 'left', textColor: r[3] || 0 } }
+            ]),
+            headStyles: { fillColor: [34, 34, 34], textColor: 255, fontStyle: 'bold', fontSize: 10.5 },
+            styles: { font: PDF_FONT, fontSize: 10.5, textColor: 0, fillColor: 255, lineColor: [170, 170, 170], lineWidth: 0.4, cellPadding: 3.2 },
+            columnStyles: { 0: { cellWidth: 55 }, 1: { cellWidth: 127 } }
+        });
+        const y = doc.lastAutoTable.finalY;
+        doc.setDrawColor(0); doc.setLineWidth(0.9); doc.rect(14, startY, 182, y - startY);
+        return y;
+    }
+
+    function generateColorfulDemandBill(student) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        let y = drawBwHeader(doc, "DEMAND BILL", "", "Date: " + pdfToday(), 210, 10);
+        y = drawBwStudentGrid(doc, student, y) + 8;
+        const pastDueMonths = getPastDueMonths(student.id);
+        let totalDue = 0;
+        pastDueMonths.forEach(m => totalDue += (student.monthlyFee || 1000));
+        const dueDate = new Date(); dueDate.setDate(dueDate.getDate() + 10);
+        drawBwDetailTable(doc, y, "DUES DETAILS", [
+            ["Total Dues Amount", `Rs.${totalDue}`, true, [200, 0, 0]],
+            ["Pending Months", pastDueMonths.length > 0 ? pastDueMonths.join(", ") : "None", false, pastDueMonths.length > 0 ? [200, 0, 0] : 0],
+            ["Payment Deadline", dueDate.toLocaleDateString('en-GB'), true]
+        ]);
+        drawBwFooter(doc, 210, 297);
+        return doc;
+    }
+
+    function generateColorfulFullReport(student) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        let y = drawBwHeader(doc, "FEE COLLECTION REPORT", "", "Date: " + pdfToday(), 210, 10);
+        y = drawBwStudentGrid(doc, student, y) + 7;
+
+        const paidMap = getPaidMonthMap(student.id);
+        const validMonths = new Set(getMonthsUpToCurrent(student.joiningDate));
+        const allMonthsUpToNow = new Set(getAllMonthsUpToCurrent());
+        const tableData = SESSION_MONTHS.map((month, i) => {
+            const n = i + 1;
+            const paid = paidMap.get(month);
+            if (paid) return [n, month, "PAID", `Rs.${paid.amount}`, formatDate(paid.paymentDate)];
+            if (!allMonthsUpToNow.has(month)) return [n, month, "—", "—", "—"];
+            if (!validMonths.has(month)) return [n, month, "N/A", "—", "—"];
+            const override = student.pendingOverrides && student.pendingOverrides[month];
+            if (override !== undefined && override === 0) return [n, month, "CLEARED", "Rs.0", "—"];
+            if (override !== undefined && override > 0) return [n, month, "UNPAID", `Rs.${override}`, "—"];
+            return [n, month, "UNPAID", `Rs.${student.monthlyFee || 1000}`, "—"];
+        });
+        doc.autoTable({
+            startY: y, margin: { left: 14, right: 14 }, tableWidth: 182, theme: 'grid',
+            head: [["S.No", "Month", "Status", "Amount", "Payment Date"]],
+            body: tableData,
+            headStyles: { fillColor: [34, 34, 34], textColor: 255, fontStyle: "bold", halign: "center", fontSize: 10 },
+            styles: { font: PDF_FONT, fontSize: 10, textColor: 0, fillColor: 255, lineColor: [190, 190, 190], lineWidth: 0.3, cellPadding: 2.4 },
+            alternateRowStyles: { fillColor: [245, 245, 245] },
+            columnStyles: {
+                0: { cellWidth: 14, halign: "center", textColor: [110, 110, 110] },
+                1: { cellWidth: 50 },
+                2: { cellWidth: 32, halign: "center" },
+                3: { cellWidth: 40, halign: "right" },
+                4: { cellWidth: 46, halign: "center" }
+            },
+            didParseCell: function (data) {
+                if (data.section !== 'body') return;
+                const st = data.row.raw[2];
+                if (st === 'PAID') {
+                    data.cell.styles.fontStyle = 'bold'; data.cell.styles.fillColor = [232, 232, 232]; data.cell.styles.textColor = 0;
+                } else if (st === 'UNPAID') {
+                    data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [200, 0, 0];
+                } else if (st === 'CLEARED') {
+                    data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [70, 70, 70];
+                } else if (st === 'N/A') {
+                    data.cell.styles.fontStyle = 'italic'; data.cell.styles.textColor = [130, 130, 130];
+                } else {
+                    // upcoming (future) months — clear red, normal weight (unpaid stays bold)
+                    data.cell.styles.textColor = [220, 50, 50];
+                    data.cell.styles.fontStyle = 'italic';
+                }
+            }
+        });
+
+        let totalPaid = 0, totalPending = 0;
+        const validMonthsForCalc = new Set(getMonthsUpToCurrent(student.joiningDate));
+        SESSION_MONTHS.forEach(m => {
+            if (paidMap.has(m)) {
+                totalPaid += paidMap.get(m).amount;
+            } else if (validMonthsForCalc.has(m)) {
+                const override = student.pendingOverrides && student.pendingOverrides[m];
+                if (override !== undefined && override === 0) { /* cleared */ }
+                else if (override !== undefined && override > 0) totalPending += override;
+                else totalPending += (student.monthlyFee || 1000);
+            }
+        });
+        let sy = doc.lastAutoTable.finalY + 7;
+        if (sy + 30 > 270) { doc.addPage(); sy = 20; }
+        drawBwDetailTable(doc, sy, "FEE SUMMARY", [
+            ["Total Paid", `Rs.${totalPaid}`],
+            ["Total Pending", `Rs.${totalPending}`, true, totalPending > 0 ? [200, 0, 0] : 0]
+        ], true);
+        const pages = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= pages; p++) { doc.setPage(p); drawBwFooter(doc, 210, 297); }
+        return doc;
+    }
+
+    function generatePaymentReceipt(student, payment) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        let y = drawBwHeader(doc, "PAYMENT RECEIPT", `Receipt No: ${payment.id}`, "Date: " + pdfToday(), 210, 10);
+        y = drawBwStudentGrid(doc, student, y) + 8;
+        y = drawBwDetailTable(doc, y, "PAYMENT DETAILS", [
+            ["Payment Date", formatDate(payment.paymentDate)],
+            ["Months", payment.monthsList.join(", ")],
+            ["Amount Paid", `Rs.${payment.amount}`, true]
+        ]);
+        doc.setFont(PDF_FONT, "italic"); doc.setFontSize(10.5); doc.setTextColor(70);
+        doc.text("Thank you for your timely payment!", 105, y + 12, { align: "center" });
+        drawBwFooter(doc, 210, 297);
+        return doc;
+    }
+
+    // ---------- COMPLETE MONTHLY COLLECTION REPORT (ALL STUDENTS) ----------
+    function generateCompleteMonthlyReport() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = 297, pageH = 210;
+        const currentMonth = getCurrentMonthKey();
+
+        const tableRows = [];
+        let grandTotalPaid = 0, grandTotalDues = 0, totalPaidCount = 0, totalUnpaidCount = 0;
+
+        const sortedStudents = [...students].sort((a, b) => {
+            if (a.status === b.status) return a.name.localeCompare(b.name);
+            return a.status === 'Active' ? -1 : 1;
+        });
+
+        sortedStudents.forEach((std, idx) => {
+            const paidMap = getPaidMonthMap(std.id);
+            const validMonths = new Set(getMonthsUpToCurrent(std.joiningDate));
+            const paidData = paidMap.get(currentMonth);
+            const isPaid = !!paidData;
+            const isBeforeJoining = !validMonths.has(currentMonth) && !isPaid;
+            const override = std.pendingOverrides && std.pendingOverrides[currentMonth];
+            const isCleared = (override !== undefined && override === 0);
+            let feeStatus, amountPaid, amountDues, paymentDate;
+            if (isPaid) {
+                feeStatus = "PAID"; amountPaid = `Rs.${paidData.amount}`; amountDues = "Rs.0";
+                paymentDate = formatDate(paidData.paymentDate);
+                grandTotalPaid += paidData.amount; totalPaidCount++;
+            } else if (isBeforeJoining) {
+                feeStatus = "N/A"; amountPaid = "—"; amountDues = "—"; paymentDate = "Before Joining";
+            } else if (isCleared) {
+                feeStatus = "CLEARED"; amountPaid = "Rs.0"; amountDues = "Rs.0"; paymentDate = "—";
+                totalPaidCount++;
+            } else {
+                const dueAmt = (override !== undefined && override > 0) ? override : (std.monthlyFee || 1000);
+                feeStatus = "UNPAID"; amountPaid = "Rs.0"; amountDues = `Rs.${dueAmt}`; paymentDate = "—";
+                grandTotalDues += dueAmt; totalUnpaidCount++;
+            }
+            tableRows.push([idx + 1, std.name, currentMonth, feeStatus, amountPaid, amountDues, paymentDate]);
+        });
+
+        const bodyTop = 8 + 38 + 17; // header box + title line
+        doc.autoTable({
+            startY: bodyTop, margin: { top: bodyTop, left: 10, right: 10, bottom: 30 }, tableWidth: 277, theme: 'grid',
+            head: [["S.No", "Student Name", "Month", "Fee Status\n(Paid / Unpaid)", "Amount Paid", "Amount Dues", "Payment Date"]],
+            body: tableRows,
+            showHead: 'everyPage',
+            headStyles: { fillColor: [34, 34, 34], textColor: 255, fontStyle: "bold", halign: "center", fontSize: 10 },
+            styles: { font: PDF_FONT, fontSize: 10, textColor: 0, fillColor: 255, lineColor: [190, 190, 190], lineWidth: 0.3, cellPadding: 3 },
+            alternateRowStyles: { fillColor: [245, 245, 245] },
+            columnStyles: {
+                0: { cellWidth: 16, halign: "center" },
+                1: { cellWidth: 70, halign: "left" },
+                2: { cellWidth: 38, halign: "center" },
+                3: { cellWidth: 38, halign: "center" },
+                4: { cellWidth: 38, halign: "right" },
+                5: { cellWidth: 38, halign: "right" },
+                6: { cellWidth: 39, halign: "center" }
+            },
+            didParseCell: function (data) {
+                if (data.section !== 'body') return;
+                const st = data.row.raw[3];
+                if (st === 'PAID') {
+                    data.cell.styles.fillColor = [232, 232, 232];
+                    if (data.column.index === 3 || data.column.index === 4) data.cell.styles.fontStyle = 'bold';
+                } else if (st === 'UNPAID') {
+                    if (data.column.index === 3 || data.column.index === 5) { data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [200, 0, 0]; }
+                } else if (st === 'CLEARED') {
+                    if (data.column.index === 3) data.cell.styles.fontStyle = 'bold';
+                } else if (st === 'N/A') {
+                    if (data.column.index === 3) data.cell.styles.fontStyle = 'italic';
+                    data.cell.styles.textColor = [130, 130, 130];
+                }
+            }
+        });
+
+        // Summary (same info as before) — move to a new page if it does not fit
+        let sumY = doc.lastAutoTable.finalY + 7;
+        if (sumY + 34 > pageH - 30) { doc.addPage(); sumY = bodyTop; }
+
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= totalPages; p++) {
+            doc.setPage(p);
+            drawBwHeader(doc, `COMPLETE FEE COLLECTION REPORT  -  ${currentMonth.toUpperCase()}`,
+                `Page ${p} of ${totalPages}`, "Generated: " + pdfToday(), pageW, 8);
+            drawBwFooter(doc, pageW, pageH);
+        }
+        doc.setPage(totalPages);
+        const lbl = { fillColor: [230, 230, 230], fontStyle: 'bold' };
+        doc.autoTable({
+            startY: sumY, margin: { left: 10, right: 10 }, tableWidth: 277, theme: 'grid',
+            head: [[{ content: "SUMMARY", colSpan: 4, styles: { halign: 'left' } }]],
+            body: [
+                [{ content: 'Total Students', styles: lbl }, `${students.length}`, { content: 'Report Month', styles: lbl }, currentMonth],
+                [{ content: 'Paid', styles: lbl }, { content: `${totalPaidCount}  (Rs.${grandTotalPaid})`, styles: { fontStyle: 'bold' } }, { content: 'Unpaid', styles: lbl }, { content: `${totalUnpaidCount}  (Rs.${grandTotalDues})`, styles: { fontStyle: 'bold', textColor: totalUnpaidCount > 0 ? [200, 0, 0] : 0 } }],
+                [{ content: 'Generated on', styles: lbl }, pdfToday(), { content: 'Session', styles: lbl }, '2026-27']
+            ],
+            headStyles: { fillColor: [34, 34, 34], textColor: 255, fontStyle: 'bold', fontSize: 10.5 },
+            styles: { font: PDF_FONT, fontSize: 10.5, textColor: 0, fillColor: 255, lineColor: [170, 170, 170], lineWidth: 0.4, cellPadding: 2.4 },
+            columnStyles: { 0: { cellWidth: 45 }, 1: { cellWidth: 93.5 }, 2: { cellWidth: 45 }, 3: { cellWidth: 93.5 } }
+        });
+        const sy2 = doc.lastAutoTable.finalY;
+        doc.setDrawColor(0); doc.setLineWidth(0.9); doc.rect(10, sumY, 277, sy2 - sumY);
+
+        return doc;
+    }
+
+    // ---------- EVENT HANDLERS ----------
+    document.getElementById("submitFeeEntryBtn").onclick = () => {
+        if(!selectedStudentId) return alert("Select a student.");
+        const amount = parseFloat(document.getElementById("feeAmountInput").value);
+        if(isNaN(amount) || amount <= 0) return alert("Valid amount required.");
+        const selectedMonths = Array.from(document.querySelectorAll("#monthsSelector .month-chip.selected")).map(chip => chip.getAttribute("data-month"));
+        if(selectedMonths.length === 0) return alert("Select at least one month.");
+        addFeeEntry(selectedStudentId, selectedMonths, amount);
+    };
+
+    document.getElementById("sendReceiptWhatsAppBtn").onclick = () => {
+        if(!selectedStudentId) return alert("Select a student.");
+        const student = students.find(s => s.id === selectedStudentId);
+        const payment = getLastPayment(selectedStudentId);
+        if(!payment) return alert("No payment record.");
+        const msg = sendPaymentConfirmation(student, payment);
+        openWhatsApp(student.mobile, msg);
+    };
+    document.getElementById("downloadReceiptPdfBtn").onclick = () => {
+        if(!selectedStudentId) return alert("Select student.");
+        const student = students.find(s => s.id === selectedStudentId);
+        const payment = getLastPayment(selectedStudentId);
+        if(!payment) return alert("No payment record.");
+        const doc = generatePaymentReceipt(student, payment);
+        doc.save(`${student.name}_Receipt.pdf`);
+    };
+    document.getElementById("generateDemandPdfBtn").onclick = () => {
+        if(!selectedStudentId) return alert("Select student.");
+        const student = students.find(s => s.id === selectedStudentId);
+        const dueMonths = getPastDueMonths(student.id);
+        if(dueMonths.length === 0) return alert("No pending dues for current or past months.");
+        const doc = generateColorfulDemandBill(student);
+        doc.save(`${student.name}_Demand_Bill.pdf`);
+    };
+    document.getElementById("generateFullReportBtn").onclick = () => {
+        if(!selectedStudentId) return alert("Select student.");
+        const student = students.find(s => s.id === selectedStudentId);
+        const doc = generateColorfulFullReport(student);
+        doc.save(`${student.name}_Full_Collection_Report.pdf`);
+    };
+    document.getElementById("generateCompleteMonthlyReportBtn").onclick = () => {
+        if(students.length === 0) return alert("Koi student nahi mila. Pehle student add karein.");
+        const doc = generateCompleteMonthlyReport();
+        const currentMonth = getCurrentMonthKey().replace(/ /g, '_');
+        doc.save(`Complete_Collection_Report_${currentMonth}.pdf`);
+    };
+    document.getElementById("confirmPaymentBtn").onclick = () => {
+        const student = students.find(s => s.id === selectedStudentId);
+        const payment = getLastPayment(selectedStudentId);
+        if(!student || !payment) return alert("No recent payment.");
+        const msg = sendPaymentConfirmation(student, payment);
+        openWhatsApp(student.mobile, msg);
+    };
+    document.getElementById("demandBillBtn").onclick = () => {
+        const student = students.find(s => s.id === selectedStudentId);
+        if(!student) return;
+        const msg = sendDemandBillMessage(student);
+        if(!msg) return alert("No pending dues.");
+        openWhatsApp(student.mobile, msg);
+    };
+
+    // Month selector render
+    function renderMonthSelector() {
+        const container = document.getElementById("monthsSelector");
+        container.innerHTML = "";
+        SESSION_MONTHS.forEach(month => {
+            const chip = document.createElement("div");
+            chip.className = "month-chip";
+            chip.innerText = month;
+            chip.setAttribute("data-month", month);
+            chip.onclick = () => chip.classList.toggle("selected");
+            container.appendChild(chip);
+        });
+    }
+
+    // Edit student modal
+    function openEditStudent(id) {
+        const student = students.find(s=>s.id===id);
+        if(!student) return;
+        showModal(`
+            <h3><i class="fas fa-edit" style="color:var(--gold);margin-right:8px;"></i>Edit Student</h3>
+            <input id="editName" value="${student.name}" placeholder="Full Name">
+            <input id="editFather" value="${student.fatherName}" placeholder="Father Name">
+            <input id="editMobile" value="${student.mobile}" placeholder="Mobile Number">
+            <select id="editClass"><option>7</option><option>8</option><option>9</option><option>10</option></select>
+            <input id="editJoining" type="date" value="${student.joiningDate}">
+            <input id="editMonthlyFee" type="number" value="${student.monthlyFee}" placeholder="Monthly Fee">
+            <select id="editStatus">
+                <option ${student.status==='Active'?'selected':''}>Active</option>
+                <option ${student.status==='Inactive'?'selected':''}>Inactive</option>
+            </select>
+        `, () => {
+            student.name = document.getElementById("editName").value;
+            student.fatherName = document.getElementById("editFather").value;
+            student.mobile = document.getElementById("editMobile").value;
+            student.class = document.getElementById("editClass").value;
+            student.joiningDate = document.getElementById("editJoining").value;
+            student.monthlyFee = parseFloat(document.getElementById("editMonthlyFee").value) || 1000;
+            student.status = document.getElementById("editStatus").value;
+            saveAll(); renderStudentsTable(); if(selectedStudentId===id) selectStudent(id); updateDashboard();
+            closeModal();
+        });
+        setTimeout(()=>{ if(document.getElementById("editClass")) document.getElementById("editClass").value = student.class; },20);
+    }
+    function toggleStudentStatus(id) {
+        const s = students.find(s=>s.id===id);
+        if(s) { s.status = s.status==="Active"?"Inactive":"Active"; saveAll(); renderStudentsTable(); if(selectedStudentId===id) selectStudent(id); updateDashboard(); }
+    }
+
+    function deleteStudent(id) {
+        const s = students.find(s => s.id === id);
+        if (!s) return;
+        if (!confirm(`⚠️ Delete "${s.name}" and all their payment records permanently?\n\nThis cannot be undone.`)) return;
+        students = students.filter(st => st.id !== id);
+        feePayments = feePayments.filter(p => p.studentId !== id);
+        if (selectedStudentId === id) {
+            selectedStudentId = null;
+            document.getElementById("selectedStudentName").innerHTML = "Select a student";
+            document.getElementById("studentDetailsBrief").innerHTML = "";
+            document.getElementById("feeHistoryBody").innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#888899;">No student selected</td></tr>';
+        }
+        saveAll(); renderStudentsTable(); updateDashboard();
+    }
+
+    document.getElementById("addStudentBtn").onclick = () => {
+        showModal(`
+            <h3><i class="fas fa-user-plus" style="color:var(--gold);margin-right:8px;"></i>New Admission — Add Student</h3>
+            <input id="newName" placeholder="Full Name">
+            <input id="newFather" placeholder="Father Name">
+            <input id="newMobile" placeholder="Guardian Mobile Number">
+            <button id="contactPickerBtn" class="btn-default" style="margin-bottom:10px;border-radius:40px;width:100%;"><i class="fas fa-address-book"></i> Pick from Contacts</button>
+            <select id="newClass"><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
+            <input id="newJoining" type="date" id="newJoining">
+            <input id="newMonthlyFee" type="number" value="1000" placeholder="Monthly Fee">
+            <div style="margin-top:8px;padding:10px 14px;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.25);border-radius:12px;font-size:0.8rem;color:#5dde8d;">
+                <i class="fab fa-whatsapp" style="margin-right:6px;"></i> Admission save hone ke baad Guardian ko WhatsApp Greeting automatic bheja jayega.
+            </div>
+        `, () => {
+            if(!document.getElementById("newName").value.trim()) return alert("Name required");
+            const newStudent = { id: Date.now(), name: document.getElementById("newName").value.trim(), fatherName: document.getElementById("newFather").value.trim(), mobile: document.getElementById("newMobile").value.trim(), class: document.getElementById("newClass").value, joiningDate: document.getElementById("newJoining").value, status: "Active", monthlyFee: parseFloat(document.getElementById("newMonthlyFee").value) || 1000, isNewAdmission: true };
+            students.push(newStudent);
+            saveAll(); renderStudentsTable(); updateDashboard(); closeModal();
+            // Auto send WhatsApp greeting after save
+            setTimeout(() => {
+                const go = confirm(`✅ Student "${newStudent.name}" ka admission save ho gaya!\n\n📱 Abhi Guardian ke WhatsApp par Admission Greeting bhejein?\n\nNumber: ${newStudent.mobile}`);
+                if(go) sendAdmissionGreeting(newStudent.id);
+            }, 300);
+        });
+        // Set today as default joining date
+        const joiningInp = document.getElementById("newJoining");
+        if(joiningInp && !joiningInp.value) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth()+1).padStart(2,'0');
+            const dd = String(today.getDate()).padStart(2,'0');
+            joiningInp.value = `${yyyy}-${mm}-${dd}`;
+        }
+        const picker = document.getElementById("contactPickerBtn");
+        if(picker) picker.onclick = (e) => {
+            e.preventDefault();
+            if ('contacts' in navigator && navigator.contacts) navigator.contacts.select(['tel'], { multiple: false }).then(c => { if(c[0]?.tel) document.getElementById("newMobile").value = c[0].tel[0]; }).catch(()=>alert("Picker failed"));
+            else alert("Contact Picker not supported on this browser.");
+        };
+    };
+
+    let activeModal = null;
+    function showModal(html, onSave) {
+        if(activeModal) activeModal.remove();
+        const overlay = document.createElement("div"); overlay.className = "modal-overlay";
+        const content = document.createElement("div"); content.className = "modal-content";
+        content.innerHTML = html;
+        const btns = document.createElement("div");
+        btns.className = "modal-buttons";
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "btn-gold";
+        saveBtn.id = "modalSaveBtn";
+        saveBtn.innerHTML = `<i class="fas fa-check"></i> Save`;
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn-default";
+        cancelBtn.id = "modalCloseBtn";
+        cancelBtn.innerHTML = `<i class="fas fa-times"></i> Cancel`;
+        btns.appendChild(saveBtn);
+        btns.appendChild(cancelBtn);
+        content.appendChild(btns);
+        overlay.appendChild(content);
+        document.body.appendChild(overlay);
+        activeModal = overlay;
+        cancelBtn.addEventListener("click", closeModal);
+        overlay.addEventListener("click", (e)=>{ if(e.target===overlay) closeModal(); });
+        saveBtn.addEventListener("click", () => { onSave(); });
+    }
+    function closeModal() { if(activeModal) activeModal.remove(); activeModal = null; }
+
+    document.getElementById("searchStudentInput").addEventListener("input", () => renderStudentsTable());
+
+    function init() {
+        renderMonthSelector();
+        updateSessionDate();
+        loadData(); // Firebase async — renders inside loadData callback
+    }
+    init();
+</script>
+
+<style>
+:root{--gold:#e2b04a;--gold-light:#f3e4c0;--gold-hover:#f0c566;--bg:#0a0f1c;--bg2:#101828;--bg3:#162033;--border:#25314b;--text:#e7ecf6;--text-muted:#8e9ab2}
+body{background:var(--bg)!important;background-image:none!important;padding:0 0 40px!important}
+.container{padding:0 14px}
+#appNav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 -14px 14px;background:rgba(10,15,28,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-brand{font-weight:700;font-size:.85rem;color:var(--gold);white-space:nowrap}
+.nav-tabs{display:flex;gap:6px}
+.nav-tabs button{padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text-muted);font:600 .8rem Poppins,sans-serif;cursor:pointer}
+.nav-tabs button.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.card,.glass-panel{border-radius:16px!important;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.dashboard-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card-sub{margin-top:6px;font-size:.74rem;color:var(--text-muted);line-height:1.5}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mchips span{background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.4);color:#ff9d9b;border-radius:8px;padding:3px 8px;font-size:.7rem;font-weight:600}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+#searchStudentInput{font-size:1rem!important;padding:14px 16px!important}
+body:not(.page-home) .home-only,body:not(.page-fee) .fee-only,body:not(.page-dues) .dues-only{display:none!important}
+.session-info-box{display:none!important}
+#loadOverlay{position:fixed;inset:0;z-index:9999;background:rgba(6,9,18,.96);display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--text);font-size:.95rem}
+.ov-box{max-width:340px}
+.ov-spin{width:42px;height:42px;border:4px solid var(--border);border-top-color:var(--gold);border-radius:50%;margin:0 auto 16px;animation:ovs 1s linear infinite}
+@keyframes ovs{to{transform:rotate(360deg)}}
+
+:root{--gold:#10b981;--gold-light:#d1fae5;--gold-hover:#34d399;--bg:#0b1220;--bg2:#111a2c;--bg3:#15213a;--border:#22304d;--text:#e8eefc;--text-muted:#8b9bb8}
+body{font-size:15px}
+.gold-header{background:linear-gradient(135deg,#13213d,#0f1a30)!important;border:1px solid var(--border)!important;border-left:5px solid var(--gold)!important;border-radius:16px!important;padding:14px 16px!important;margin-bottom:12px!important;box-shadow:none!important}
+.institute-name{font-family:'Poppins',sans-serif!important;font-size:1.05rem!important;font-weight:700!important;background:none!important;-webkit-background-clip:initial!important;color:#fff!important;letter-spacing:.5px!important;margin-bottom:6px!important}
+.header-info-grid{display:none!important}
+.hdr-sub{font-size:.72rem;color:var(--text-muted);margin-top:4px}
+.dashboard-grid{grid-template-columns:repeat(2,1fr)!important;gap:10px!important;margin-bottom:12px!important}
+@media(min-width:900px){.dashboard-grid{grid-template-columns:repeat(3,1fr)!important}}
+.card{padding:12px 14px!important;border-radius:14px!important}
+.card-icon{font-size:1rem!important;margin-bottom:2px!important}
+.card-title{font-size:.66rem!important}
+.card-value{font-size:1.35rem!important;margin-top:2px!important;color:#fff!important}
+.card-click-hint{display:none!important}
+.card button{padding:3px 9px!important;font-size:.65rem!important;border-radius:8px!important}
+.card-pending{border-color:rgba(239,83,80,.4)!important}
+.btn-gold{background:linear-gradient(135deg,#10b981,#047857)!important;color:#fff!important;border-radius:12px!important;font-weight:600!important;padding:10px 16px!important}
+.glass-panel{padding:16px!important;margin-bottom:14px!important;border-radius:16px!important}
+.section-title{font-size:1.05rem!important;margin-bottom:14px!important}
+.two-columns{gap:14px!important}
+input,select{border-radius:12px!important;background:#0e1626!important;border-color:var(--border)!important}
+th{background:rgba(16,185,129,.08)!important}
+.nav-brand{font-size:.72rem;letter-spacing:.4px;color:#fff}
+@media(max-width:640px){.nav-brand{display:none}.nav-tabs{width:100%}.nav-tabs button{flex:1;padding:9px 6px}}
+
+:root{--gold:#10b981;--gold-light:#e4ecfb;--gold-hover:#34d399;--bg:#0e1117;--bg2:#151922;--bg3:#1a1f2b;--border:#262d3b;--text:#e6e9ef;--text-muted:#8b93a3}
+body{background:var(--bg)!important}
+.institute-name{display:flex!important;flex-direction:column;gap:3px;margin-bottom:8px!important}
+.brand-1{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:1.6rem;color:#fff;letter-spacing:.3px;line-height:1.1}
+.brand-2{font-family:'Poppins',sans-serif;font-weight:600;font-size:.7rem;letter-spacing:.38em;color:var(--gold)}
+.gold-header{background:linear-gradient(180deg,#181d29,#131720)!important;border:1px solid var(--border)!important;border-top:3px solid var(--gold)!important;border-radius:14px!important}
+.card{background:var(--bg2)!important;border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:none!important}
+.card::after{display:none!important}
+.card-icon{color:#6ee7b7!important}
+.card-title{color:var(--text-muted)!important;letter-spacing:.8px!important}
+.card-pending{border-color:rgba(239,83,80,.35)!important;background:var(--bg2)!important}
+.glass-panel{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:none!important}
+.btn-gold{background:#059669!important;border:none!important;border-radius:10px!important;box-shadow:none!important}
+.btn-gold:hover{background:#10b981!important}
+#appNav{background:rgba(14,17,23,.95)!important}
+.nav-tabs button{background:transparent!important;border-color:var(--border)!important}
+.nav-tabs button.active{background:#059669!important;color:#fff!important;border-color:#059669!important}
+.section-title{border-left-color:var(--gold)!important}
+th{background:rgba(255,255,255,.04)!important;color:var(--text-muted)!important}
+input,select{background:#0f131b!important}
+tr:hover td{background:#1a1f2b!important}
+.mchips span{background:rgba(239,83,80,.1)!important}
+</style>
+<script>
+(function(){
+  // ---- page tags ----
+  const C=document.querySelector('.container');
+  ['.gold-header','.dashboard-grid'].forEach(q=>{const e=document.querySelector(q); if(e) e.classList.add('home-only');});
+  ['.pending-dues-box','#multiDuesAlertBox','.advance-payment-box'].forEach(q=>{const e=document.querySelector(q); if(e) e.classList.add('dues-only');});
+  const hs=document.querySelector('.gold-header'); if(hs) hs.insertAdjacentHTML('beforeend','<div class="hdr-sub" id="hdrSub"></div>');
+  const two=document.querySelector('.two-columns'); if(two) two.classList.add('fee-only');
+  // ---- nav ----
+  C.insertAdjacentHTML('afterbegin','<nav id="appNav"><div class="nav-brand"><span class="brand-1" style="font-size:1.05rem">Integral AMU-JMI</span> <span class="brand-2" style="font-size:.55rem">ELITE ACADEMY</span></div><div class="nav-tabs"><button data-p="home">🏠 Home</button><button data-p="fee">💰 Fee</button><button data-p="dues">⏳ Dues</button></div></nav>');
+  window.showPage=function(p){
+    document.body.classList.toggle('page-home',p==='home'); document.body.classList.toggle('page-fee',p==='fee'); document.body.classList.toggle('page-dues',p==='dues');
+    document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
+    try{history.replaceState(null,'','#'+p);}catch(e){} window.scrollTo(0,0);
+  };
+  document.querySelectorAll('#appNav button').forEach(b=>b.onclick=()=>showPage(b.dataset.p));
+  showPage(location.hash==='#fee'?'fee':location.hash==='#dues'?'dues':'home');
+  // ---- new dashboard cards ----
+  const g=document.querySelector('.dashboard-grid');
+  g.insertAdjacentHTML('beforeend',
+   '<div class="card" id="monthFeeCard"><div class="card-icon" style="color:#80cbc4"><i class="fas fa-calendar-check"></i></div><div class="card-title" id="mfTitle">This Month Fee</div><div class="card-value" id="mfValue">₹0</div><div class="card-sub" id="mfSub"></div></div>'+
+   '<div class="card card-pending" onclick="openPendingModal()"><div class="card-icon" style="color:#ef9a9a"><i class="fas fa-history"></i></div><div class="card-title">Previous Months Pending</div><div class="card-value" id="pmValue">₹0</div><div class="mchips" id="pmChips"></div></div>');
+  g.insertAdjacentHTML('afterend','<div class="home-actions home-only"><button class="btn-gold" onclick="document.getElementById(\'generateCompleteMonthlyReportBtn\').click()"><i class="fas fa-file-pdf"></i> Complete Monthly Report (PDF)</button><button class="btn-gold" onclick="showPage(\'fee\')"><i class="fas fa-search"></i> Search Student / Take Fee</button></div>');
+  function monthStats(m){
+    let got=0,paidN=0,dueAmt=0,dueN=0;
+    students.forEach(st=>{
+      const pm=getPaidMonthMap(st.id).get(m);
+      if(pm){got+=pm.amount;paidN++;return;}
+      if(st.status!=='Active')return;
+      if(!getMonthsUpToCurrent(st.joiningDate).includes(m))return;
+      const o=st.pendingOverrides&&st.pendingOverrides[m]; if(o===0)return;
+      dueAmt+=(o>0?o:(st.monthlyFee||1000)); dueN++;
+    });
+    return {got,paidN,dueAmt,dueN};
+  }
+  function updateNewCards(){
+    try{
+      const cm=getCurrentMonthKey(), mn=cm.split(' ')[0], st=monthStats(cm);
+      document.getElementById('mfTitle').textContent=mn+' Fee Collected'; const hsub=document.getElementById('hdrSub'); if(hsub) hsub.textContent='Md Seraj Ahmad  •  Session 2026-27  •  '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+      document.getElementById('mfValue').textContent='₹'+st.got;
+      document.getElementById('mfSub').innerHTML='✅ '+st.paidN+' paid &nbsp;•&nbsp; ⏳ '+st.dueN+' baaki (₹'+st.dueAmt+')';
+      const mt=[...document.querySelectorAll('.card-title')].find(e=>/Monthly Total Collection/i.test(e.textContent));
+      if(mt) mt.textContent='Received in '+mn+' (all dues incl.)';
+      const idx=SESSION_MONTHS.indexOf(cm); let tot=0,chips='';
+      SESSION_MONTHS.slice(0,idx<0?0:idx).forEach(m=>{const x=monthStats(m); if(x.dueN>0){tot+=x.dueAmt; chips+='<span>'+m.split(' ')[0].slice(0,3)+': '+x.dueN+' • ₹'+x.dueAmt+'</span>';}});
+      document.getElementById('pmValue').textContent='₹'+tot;
+      document.getElementById('pmChips').innerHTML=chips||'<div class="card-sub">Pichhle mahino ka kuch baaki nahi 🎉</div>';
+    }catch(e){console.error('cards',e);}
+  }
+  const _ud=updateDashboard; updateDashboard=function(){_ud(); updateNewCards();};
+  // ---- smart navigation on student select (only for real user taps) ----
+  let ua=0; ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ua=Date.now();},true));
+  const _sel=selectStudent;
+  selectStudent=function(id){
+    _sel(id);
+    if(Date.now()-ua<700){
+      if(document.body.classList.contains('page-home')) showPage('fee');
+      if(innerWidth<900){const f=document.querySelector('.fee-section'); if(f) setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+    }
+  };
+})();
+</script>
+
+<style>
+.im-ov{position:fixed;inset:0;z-index:9000;background:rgba(4,8,18,.85);display:flex;align-items:flex-end;justify-content:center}
+.im-box{background:var(--bg2);border:1px solid var(--border);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:85vh;display:flex;flex-direction:column}
+.im-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;color:#fff}
+.im-head button{background:none;border:none;color:var(--text-muted);font-size:1.4rem;cursor:pointer}
+.im-body{padding:12px 14px 20px;overflow-y:auto}
+.im-total{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:.85rem;color:#d1fae5;font-weight:600}
+.im-sec{margin:12px 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.im-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid var(--border);font-size:.88rem}
+.im-row[onclick]{cursor:pointer}.im-row[onclick]:active{background:var(--bg3)}
+.im-row small{display:block;color:var(--text-muted);font-size:.72rem}
+.im-amt{font-weight:700;white-space:nowrap}.im-g{color:#66bb6a}.im-r{color:#ff7b78}
+.im-empty{padding:18px;text-align:center;color:var(--text-muted);font-size:.85rem}
+.card{cursor:pointer}
+</style>
+<script>
+(function(){
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nm=id=>{const x=students.find(s=>s.id===id);return x?x.name:'(deleted)';};
+  const fd=i=>new Date(i).toLocaleDateString('en-GB');
+  window.closeInfo=()=>{const o=document.getElementById('infoModal'); if(o) o.remove();};
+  window.openInfo=function(title,html){
+    closeInfo();
+    document.body.insertAdjacentHTML('beforeend','<div class="im-ov" id="infoModal" onclick="if(event.target===this)closeInfo()"><div class="im-box"><div class="im-head"><span>'+title+'</span><button onclick="closeInfo()">×</button></div><div class="im-body">'+html+'</div></div></div>');
+  };
+  window.goStudent=function(id){closeInfo(); selectStudent(id);};
+  const total=t=>'<div class="im-total">'+t+'</div>';
+  const none=t=>'<div class="im-empty">'+t+'</div>';
+  const stuRow=(st,right,cls,sub)=>'<div class="im-row" onclick="goStudent('+st.id+')"><div><b>'+esc(st.name)+'</b><small>'+esc(sub||('Class '+st.class+' • '+st.fatherName))+'</small></div><div class="im-amt '+(cls||'')+'">'+right+'</div></div>';
+  function payRows(list){
+    return list.sort((a,b)=>new Date(b.paymentDate)-new Date(a.paymentDate)).map(p=>{
+      const st=students.find(s=>s.id===p.studentId)||{id:0,name:nm(p.studentId)};
+      return '<div class="im-row"'+(st.id?' onclick="goStudent('+st.id+')"':'')+'><div><b>'+esc(st.name)+'</b><small>'+esc(p.monthsList.join(', '))+' • '+fd(p.paymentDate)+'</small></div><div class="im-amt im-g">₹'+(p.amount*p.monthsList.length)+'</div></div>';
+    }).join('');
+  }
+  function monthDetail(m){
+    const paid=[],due=[];
+    students.forEach(st=>{
+      const pm=getPaidMonthMap(st.id).get(m);
+      if(pm){paid.push({st,amt:pm.amount,date:pm.paymentDate});return;}
+      if(st.status!=='Active')return;
+      if(!getMonthsUpToCurrent(st.joiningDate).includes(m))return;
+      const o=st.pendingOverrides&&st.pendingOverrides[m]; if(o===0)return;
+      due.push({st,amt:(o>0?o:(st.monthlyFee||1000))});
+    });
+    return {paid,due};
+  }
+  window.showStudents=function(){
+    const act=students.filter(s=>s.status==='Active'), ina=students.length-act.length;
+    const rows=[...students].sort((a,b)=>(a.status===b.status?a.name.localeCompare(b.name):(a.status==='Active'?-1:1))).map(s=>stuRow(s,s.status==='Active'?'Active':'Inactive',s.status==='Active'?'im-g':'im-r','Class '+s.class+' • '+s.fatherName+' • ₹'+(s.monthlyFee||1000)+'/mah')).join('');
+    openInfo('👥 Total Students',total(students.length+' students • '+act.length+' Active • '+ina+' Inactive')+(rows||none('Koi student nahi')));
+  };
+  window.showToday=function(){
+    const t=new Date().toISOString().slice(0,10), l=feePayments.filter(p=>p.paymentDate.slice(0,10)===t);
+    openInfo('💵 Aaj ka Collection',total(l.length+' payment • ₹'+l.reduce((a,p)=>a+p.amount*p.monthsList.length,0))+(l.length?payRows(l):none('Aaj abhi koi fee nahi aayi')));
+  };
+  window.showReceived=function(){
+    const n=new Date(), key=n.getFullYear()+'-'+n.getMonth(), l=feePayments.filter(p=>{const d=new Date(p.paymentDate);return d.getFullYear()+'-'+d.getMonth()===key;});
+    openInfo('📥 Is mahine mili raqam',total(l.length+' payment • ₹'+l.reduce((a,p)=>a+p.amount*p.monthsList.length,0))+(l.length?payRows(l):none('Is mahine koi fee nahi aayi')));
+  };
+  window.showMonthFee=function(){
+    const cm=getCurrentMonthKey(), d=monthDetail(cm);
+    openInfo('📅 '+cm+' Fee',total('✅ '+d.paid.length+' paid (₹'+d.paid.reduce((a,x)=>a+x.amt,0)+') • ⏳ '+d.due.length+' baaki (₹'+d.due.reduce((a,x)=>a+x.amt,0)+')')+
+      '<div class="im-sec im-r">⏳ Baaki ('+d.due.length+')</div>'+(d.due.map(x=>stuRow(x.st,'₹'+x.amt,'im-r')).join('')||none('Sabne de diya 🎉'))+
+      '<div class="im-sec im-g">✅ Paid ('+d.paid.length+')</div>'+(d.paid.map(x=>stuRow(x.st,'₹'+x.amt,'im-g',fd(x.date))).join('')||none('Abhi kisi ne nahi diya')));
+  };
+  window.showPrevPending=function(){
+    const cm=getCurrentMonthKey(), idx=SESSION_MONTHS.indexOf(cm); let html='',tot=0,cnt=0;
+    SESSION_MONTHS.slice(0,idx<0?0:idx).forEach(m=>{const d=monthDetail(m); if(!d.due.length)return; const sum=d.due.reduce((a,x)=>a+x.amt,0); tot+=sum; cnt+=d.due.length;
+      html+='<div class="im-sec im-r">'+m+' — '+d.due.length+' student • ₹'+sum+'</div>'+d.due.map(x=>stuRow(x.st,'₹'+x.amt,'im-r')).join('');});
+    openInfo('🕘 Pichhle mahino ka baaki',total(cnt+' entries • ₹'+tot)+(html||none('Pichhle mahino ka kuch baaki nahi 🎉')));
+  };
+  function bind(id,fn){const el=document.getElementById(id), c=el&&el.closest('.card'); if(!c)return; c.removeAttribute('onclick'); c.addEventListener('click',e=>{if(e.target.closest('button'))return; fn();});}
+  bind('totalStudents',showStudents); bind('todayCollection',showToday); bind('monthlyCollection',showReceived); bind('mfValue',showMonthFee); bind('pmValue',showPrevPending);
+
+  // ---------- smart Restore ----------
+  async function readBackup(key){
+    if(key==='__local') return {students:JSON.parse(localStorage.getItem('feeSystem_students')||'[]'),feePayments:JSON.parse(localStorage.getItem('feeSystem_payments')||'[]')};
+    const snap=await withTimeout(window._fbGet(window._fbRef(window._fbDb,'feeSystem_backup/'+key)),15000);
+    return snap.val()||{};
+  }
+  window.openRestore=async function(){
+    openInfo('♻️ Restore Data','<div class="im-empty">Backups dhoondh raha hoon…</div>');
+    const items=[];
+    try{const snap=await withTimeout(window._fbGet(window._fbRef(window._fbDb,'feeSystem_backup')),15000);
+      if(snap.exists()){const v=snap.val(); Object.keys(v).sort().reverse().forEach(k=>{const d=v[k]||{}; items.push({k,s:toArr(d.students).length,p:toArr(d.feePayments).length});});}
+    }catch(e){}
+    try{const ls=JSON.parse(localStorage.getItem('feeSystem_students')||'[]'),lp=JSON.parse(localStorage.getItem('feeSystem_payments')||'[]'); if(ls.length) items.push({k:'__local',s:ls.length,p:lp.length});}catch(e){}
+    const rows=items.map((x,i)=>'<div class="im-row"><div><b>'+(x.k==='__local'?'📱 Is phone ki copy':x.k)+(i===0?' <span class="im-g">• Latest</span>':'')+'</b><small>'+x.s+' students • '+x.p+' payments</small></div><button class="btn-gold" style="padding:7px 14px!important" onclick="doRestore(\''+x.k+'\')">Restore</button></div>').join('');
+    openInfo('♻️ Restore Data',(rows||none('Koi backup nahi mila'))+'<div style="margin-top:14px;text-align:center"><button class="btn-gold" style="background:#1e293b!important" onclick="closeInfo();document.getElementById(\'restoreFile\').click()">📁 File se restore</button></div><div class="card-sub" style="margin-top:10px">Restore se pehle maujooda data ka safety backup apne aap ban jata hai.</div>');
+  };
+  window.doRestore=async function(key){
+    try{
+      const d=await readBackup(key), ns=toArr(d.students), np=toArr(d.feePayments).map(p=>{p.monthsList=toArr(p.monthsList);return p;});
+      if(!ns.length){alert('Is backup mein students nahi hain, restore roka gaya.');return;}
+      if(!confirm('Restore karein?\n'+ns.length+' students • '+np.length+' payments\n\nMaujooda data replace hoga (uska safety backup ban jayega).'))return;
+      if(students.length>0){const ts=new Date().toISOString().replace(/[.:]/g,'-'); await window._fbSet(window._fbRef(window._fbDb,'feeSystem_backup/pre-restore-'+ts),{students,feePayments});}
+      students=ns; feePayments=np; dataLoaded=true; lastSynced={s:ns.length,p:np.length};
+      saveAll(); safeRender(); closeInfo(); alert('✅ Restore ho gaya: '+ns.length+' students, '+np.length+' payments.');
+    }catch(e){alert('Restore nahi hua: '+(e&&e.message||e)+'\nInternet check karein.');}
+  };
+})();
+</script>
+<style>
+/* ===== Emerald professional theme + one-line centred name (final override) ===== */
+:root{--gold:#10b981;--gold-light:#d1fae5;--gold-hover:#34d399;--bg:#06140f;--bg2:#0b1f18;--bg3:#0f2a20;--border:#1d4034;--text:#e8f5ef;--text-muted:#8fb3a5;--accent:#f2c75c}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(16,185,129,.14),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(242,199,92,.07),transparent 60%),var(--bg)!important;background-attachment:fixed!important}
+.gold-header{text-align:center!important;background:linear-gradient(135deg,#0c2a1f 0%,#0a3326 45%,#064e3b 100%)!important;border:1px solid rgba(52,211,153,.35)!important;border-top:3px solid var(--accent)!important;border-left:1px solid rgba(52,211,153,.35)!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)!important;padding:18px 14px 14px!important}
+.gold-header::before{display:none!important}
+.gold-header > div{justify-content:center!important;flex-wrap:wrap}
+.institute-name{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:baseline!important;gap:.32em!important;width:100%;text-align:center!important;margin:0 0 10px!important;white-space:nowrap!important}
+.institute-name .brand-1,.institute-name .brand-2,.nav-brand .brand-1,.nav-brand .brand-2{font-family:'Playfair Display',Georgia,serif!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.06em!important;line-height:1.15!important;color:var(--accent)!important;background:none!important;-webkit-text-fill-color:currentColor}
+.institute-name .brand-1,.institute-name .brand-2{font-size:clamp(.92rem,4.3vw,2.1rem)!important;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.institute-name::after{content:none}
+.gold-header .institute-name + div{margin-top:2px}
+.nav-brand .brand-1,.nav-brand .brand-2{font-size:.82rem!important}
+#appNav{background:rgba(6,20,15,.92)!important;backdrop-filter:blur(8px);border-bottom:1px solid var(--border)!important}
+.nav-tabs button{color:var(--text-muted)!important}
+.nav-tabs button.active{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;border-color:#10b981!important;box-shadow:0 4px 12px rgba(16,185,129,.35)}
+.card{background:linear-gradient(160deg,#0e2a20,#0b1f18)!important;border:1px solid var(--border)!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(52,211,153,.55)!important}
+.card-icon{color:#34d399!important}
+.card-title{color:#9cc9b8!important}
+.card-value{color:#fff!important}
+.card-pending{border-color:rgba(239,83,80,.45)!important}
+.glass-panel{background:linear-gradient(180deg,#0d241c,#0b1f18)!important;border:1px solid var(--border)!important;box-shadow:0 6px 20px rgba(0,0,0,.25)!important}
+.section-title{color:#fff!important;border-left:4px solid var(--accent)!important;padding-left:10px!important}
+.btn-gold{background:linear-gradient(135deg,#10b981,#047857)!important;color:#fff!important;border:none!important;box-shadow:0 4px 12px rgba(16,185,129,.3)!important}
+.btn-gold:hover{background:linear-gradient(135deg,#34d399,#059669)!important}
+input,select,textarea{background:#08190f!important;border:1px solid var(--border)!important;color:var(--text)!important}
+input:focus,select:focus,textarea:focus{border-color:#34d399!important;outline:none!important;box-shadow:0 0 0 3px rgba(52,211,153,.18)!important}
+th{background:rgba(16,185,129,.12)!important;color:#bfe8d8!important}
+tr:hover td{background:#0f2a20!important}
+.im-box{background:var(--bg2)!important}
+.ov-spin{border-top-color:#34d399!important}
+</style>
+</body>
+</html>
